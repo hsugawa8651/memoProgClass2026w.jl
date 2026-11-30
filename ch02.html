@@ -228,7 +228,7 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./ch08.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">第8回：配列の生成・要素代入と篩</span></a>
+ <span class="menu-text">第8回：配列の生成・要素代入とふるい</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -327,7 +327,7 @@ window.Quarto = {
 <p>今回は，複数の数を <strong>ひとつの名前でまとめて扱う「ベクトル」</strong> を学ぶ． キーワードは <strong>「全部を変換するならブロードキャスト，一部を選ぶなら添字（スライス）」</strong>． そして，座標ベクトルを <code>plot</code> に渡して <strong>関数のグラフ</strong> と，点をつないだ <strong>図形</strong> を描く．</p>
 <section id="sec-vector" class="level2" data-index="ベクトル, 配列>ベクトル">
 <h2 data-index="ベクトル, 配列>ベクトル" class="anchored" data-anchor-id="sec-vector">ベクトル：複数の数をひとつの名前で</h2>
-<p><code>[ ]</code> の中に数を並べると <strong>ベクトル</strong>（数の並び）ができる． ベクトルは <strong>ひとつのエンティティ（ひとかたまり）</strong> として扱う．</p>
+<p><code>[ ]</code> の中に数を並べると <strong>ベクトル</strong>（数の並び）ができる． ベクトルは <strong>ひとかたまり（エンティティ）</strong> として扱う．</p>
 <div id="4" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>xs <span class="op">=</span> [<span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">30</span>, <span class="fl">40</span>]</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="1">
@@ -388,11 +388,8 @@ The function `+` exists, but no method is defined for this combination of argume
 
 Closest candidates are:
   +(::Any, ::Any, <span class="ansi-bright-red-fg">::Any</span>, <span class="ansi-bright-red-fg">::Any...</span>)
-<span class="ansi-bright-black-fg">   @</span> <span class="ansi-bright-black-fg">Base</span> <span style="text-decoration:underline" class="ansi-bright-black-fg">operators.jl:596</span>
   +(<span class="ansi-bright-red-fg">::BigInt</span>, ::Union{Int16, Int32, Int64, Int8})
-<span class="ansi-bright-black-fg">   @</span> <span class="ansi-bright-black-fg">Base</span> <span style="text-decoration:underline" class="ansi-bright-black-fg">gmp.jl:550</span>
   +(<span class="ansi-bright-red-fg">::Complex{Bool}</span>, ::Real)
-<span class="ansi-bright-black-fg">   @</span> <span class="ansi-bright-black-fg">Base</span> <span style="text-decoration:underline" class="ansi-bright-black-fg">complex.jl:323</span>
   ...
 
 </pre>
@@ -419,11 +416,8 @@ The function `^` exists, but no method is defined for this combination of argume
 
 Closest candidates are:
   ^(<span class="ansi-bright-red-fg">::BigInt</span>, ::Integer)
-<span class="ansi-bright-black-fg">   @</span> <span class="ansi-bright-black-fg">Base</span> <span style="text-decoration:underline" class="ansi-bright-black-fg">gmp.jl:649</span>
   ^(<span class="ansi-bright-red-fg">::Missing</span>, ::Integer)
-<span class="ansi-bright-black-fg">   @</span> <span class="ansi-bright-black-fg">Base</span> <span style="text-decoration:underline" class="ansi-bright-black-fg">missing.jl:155</span>
   ^(<span class="ansi-bright-red-fg">::Missing</span>, ::Number)
-<span class="ansi-bright-black-fg">   @</span> <span class="ansi-bright-black-fg">Base</span> <span style="text-decoration:underline" class="ansi-bright-black-fg">missing.jl:123</span>
   ...
 
 </pre>

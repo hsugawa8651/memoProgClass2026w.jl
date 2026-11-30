@@ -375,91 +375,91 @@
   {
     "objectID": "ch08.html",
     "href": "ch08.html",
-    "title": "第8回：配列の生成・要素代入と篩",
+    "title": "第8回：配列の生成・要素代入とふるい",
     "section": "",
-    "text": "今回は，配列を まとめて生成 し，さらに 要素を書き換える（要素代入）ことを学ぶ． 第2回では配列の 「読み・スライス」 だけを扱ったが，今回は初めて 「書き」 に踏み込む． そしてその中で，第1回で予告した b = a の話（aliasing）に決着をつける． 最後に，要素代入，繰り返し，分岐，整数をすべて使う エラトステネスの篩 を組み立て， 既知の素数列と照合して検証する．",
+    "text": "今回は，配列を まとめて生成 し，さらに 要素を書き換える（要素代入）ことを学ぶ． 第2回では配列の 「読み・スライス」 だけを扱ったが，今回は初めて 「書き」 に踏み込む． そしてその中で，第1回で予告した b = a の話（aliasing）に決着をつける． 最後に，要素代入，繰り返し，分岐，整数をすべて使う エラトステネスのふるい（篩）を組み立て， 既知の素数列と照合して検証する．",
     "crumbs": [
-      "第8回：配列の生成・要素代入と篩"
+      "第8回：配列の生成・要素代入とふるい"
     ]
   },
   {
     "objectID": "ch08.html#sec-create",
     "href": "ch08.html#sec-create",
-    "title": "第8回：配列の生成・要素代入と篩",
+    "title": "第8回：配列の生成・要素代入とふるい",
     "section": "配列をまとめて生成する",
-    "text": "配列をまとめて生成する\n要素を1つずつ書き並べなくても，決まった値で埋めた配列 をまとめて作れる．\n\ntrues(n)：全部 true の Bool 配列（n 個）．\nfill(x, n)：値 x を n 個並べた配列．\nzeros(n) / ones(n)：0.0 / 1.0 を n 個（小数）．\n\n\ntrues(5)            # Bool array, all true\n\n5-element BitVector:\n 1\n 1\n 1\n 1\n 1\n\n\n\nfill(0, 5)          # five 0s\n\n5-element Vector{Int64}:\n 0\n 0\n 0\n 0\n 0\n\n\n\n\n\n\n\n\nノート\n\n\n\ntrues(n) は，あとで学ぶ エラトステネスの篩 で「最初は全部を素数候補とみなす」 という出発点を作るのに使う．「全部 true から始めて，違うものを false に落とす」 という発想を覚えておこう．",
+    "text": "配列をまとめて生成する\n要素を1つずつ書き並べなくても，決まった値で埋めた配列 をまとめて作れる．\n\ntrues(n)：全部 true の Bool 配列（n 個）．\nfill(x, n)：値 x を n 個並べた配列．\nzeros(n) / ones(n)：0.0 / 1.0 を n 個（小数）．\n\n\ntrues(5)            # Bool array, all true\n\n5-element BitVector:\n 1\n 1\n 1\n 1\n 1\n\n\n\nfill(0, 5)          # five 0s\n\n5-element Vector{Int64}:\n 0\n 0\n 0\n 0\n 0\n\n\n\n\n\n\n\n\nノート\n\n\n\ntrues(n) は，あとで学ぶ エラトステネスのふるい で「最初は全部を素数候補とみなす」 という出発点を作るのに使う．「全部 true から始めて，違うものを false に落とす」 という発想を覚えておこう．",
     "crumbs": [
-      "第8回：配列の生成・要素代入と篩"
+      "第8回：配列の生成・要素代入とふるい"
     ]
   },
   {
     "objectID": "ch08.html#sec-setindex",
     "href": "ch08.html#sec-setindex",
-    "title": "第8回：配列の生成・要素代入と篩",
+    "title": "第8回：配列の生成・要素代入とふるい",
     "section": "要素代入：中身を書き換える",
     "text": "要素代入：中身を書き換える\n第2回では a[2] で 読み出した．今回は同じ添字に = で値を入れて， 配列の中身（その要素）を書き換える．これを 要素代入 という．\n\n\n\n\n\n\n重要予測しよう（L1）\n\n\n\n下のコードを実行すると，a はどうなるか？　実行する前に予想しよう．\n\n\n\na = [10, 20, 30, 40]\na[2] = 99\na                   # only the 2nd element changes\n\n4-element Vector{Int64}:\n 10\n 99\n 30\n 40\n\n\na[2] = 99 は，a という配列の 2番目の要素そのもの を 99 に書き換える． 配列はそのまま（同じひとかたまり）で，中身だけが変わった．\n\n\n\n\n\n\nノート\n\n\n\n第2回の a[2]（読み）と，今回の a[2] = 99（書き）は，同じ添字記法の表と裏 である． 右辺にあれば「読み」，= の左辺にあれば「書き」になる．",
     "crumbs": [
-      "第8回：配列の生成・要素代入と篩"
+      "第8回：配列の生成・要素代入とふるい"
     ]
   },
   {
     "objectID": "ch08.html#sec-aliasing",
     "href": "ch08.html#sec-aliasing",
-    "title": "第8回：配列の生成・要素代入と篩",
+    "title": "第8回：配列の生成・要素代入とふるい",
     "section": "同じ配列を指す2枚の名札：aliasing",
     "text": "同じ配列を指す2枚の名札：aliasing\n第1回で「b = a のように 同じ値を指す2枚の名札 ができることがある， 配列で効いてくる」と予告した．今回がその配列である．\n\n\n\n\n\n\n重要予測しよう（L1）\n\n\n\nb = a としてから a の要素を書き換えたとき，b はどうなるか？ 実行する前に予想しよう．\n\n\n\na = [1, 2, 3]\nb = a               # what does b refer to now?\na[1] = 99           # rewrite the 1st element through a\nb                   # what does b show?\n\n3-element Vector{Int64}:\n 99\n  2\n  3\n\n\n\n\n\n\n\n\n警告落とし穴（目玉）：aliasing\n\n\n\nb = a は，a の 中身をコピーしない． b と a は 同じ1つの配列を指す2枚の名札 になる（これを aliasing という）． だから a を通じて中身を書き換えると，b を通して見ても変わってしまう．\n\n\nスカラー（数）では b = a の後に a を変えても b は変わらなかった（第1回）． 配列で挙動が違うのは，要素代入が「中身の書き換え」だから である． 名札が2枚あれば，どちらの名札から書き換えても，同じ中身 が変わる．",
     "crumbs": [
-      "第8回：配列の生成・要素代入と篩"
+      "第8回：配列の生成・要素代入とふるい"
     ]
   },
   {
     "objectID": "ch08.html#sec-reassign-vs-setindex",
     "href": "ch08.html#sec-reassign-vs-setindex",
-    "title": "第8回：配列の生成・要素代入と篩",
+    "title": "第8回：配列の生成・要素代入とふるい",
     "section": "再代入 vs 要素代入",
     "text": "再代入 vs 要素代入\naliasing でも，再代入（名札の貼り替え） なら話は別である．\n\n\n\n\n\n\n重要予測しよう（L1）\n\n\n\n次の a = a .+ 100 のあと，b はどうなるか？　上の aliasing と同じだろうか，違うだろうか？\n\n\n\na = [1, 2, 3]\nb = a                   # b and a point to the same array\na = a .+ 100            # reassignment: rebind a to a different array\nb                       # same as the aliasing case?\n\n3-element Vector{Int64}:\n 1\n 2\n 3\n\n\n\n要素代入 a[i] = x：中身を書き換える．同じ配列を指す b にも影響する．\n再代入 a = a .+ 100：右辺で 新しい配列 を作り，名前 a を そちらへ貼り替える． もとの配列は変わらないので，b は元のまま．\n\n「右が先，左は後」という第1回の再代入の考え方が，ここでも効いている．\n独立した配列がほしいときは，copy で 中身を複製 する．\n\na = [1, 2, 3]\nb = copy(a)         # a separate array with copied contents\na[1] = 0            # even if we rewrite a...\nb                   # and with copy, what is b?\n\n3-element Vector{Int64}:\n 1\n 2\n 3\n\n\n\n\n\n\n\n\nヒント\n\n\n\nb = a は名札の共有（aliasing），b = copy(a) は中身の複製． 配列を書き換える前に「これは共有された名札か？」と問う習慣をつけよう．",
     "crumbs": [
-      "第8回：配列の生成・要素代入と篩"
+      "第8回：配列の生成・要素代入とふるい"
     ]
   },
   {
     "objectID": "ch08.html#sec-sieve",
     "href": "ch08.html#sec-sieve",
-    "title": "第8回：配列の生成・要素代入と篩",
-    "section": "エラトステネスの篩",
-    "text": "エラトステネスの篩\nここまでの道具（配列の生成，要素代入，繰り返し（for），分岐（if），整数の倍数）を すべて統合すると，与えた数以下の素数を求める エラトステネスの篩 ができる．\n考え方はこうである．\n\nまず 2 以上をすべて 素数候補 とみなす（trues(n)）．\n小さい数から順に，素数だとわかった i の 倍数（2i, 3i, …）を 合成数として落とす（false）．\n最後まで落とされなかった数が素数である．\n\n\n\n\n\n\n\nノートPAD の入れ子（外ループ＋内ループ＋分岐）\n\n\n\n篩は 外ループ（候補 i を回す）の中に 分岐（i が素数なら）があり， さらにその中に 内ループ（i の倍数を落とす）が入っている，入れ子 の構造である． この入れ子こそ PAD（処理の流れ図）の真価が出るところで， 授業では Excalidraw で「外→分岐→内」の三重構造を図示する．\n\n\n内ループに出てくる 2i は 2 * i の意味である． Julia では，数と変数を 続けて書くと掛け算になる（2i，3x など）． 数式に近い見た目で書けるので，係数を掛けるときによく使う．\n\nfunction sieve(n)\n    is_prime = trues(n)\n    is_prime[1] = false              # 1 is not prime\n    for i in 2:n                     # outer loop: candidate i\n        if is_prime[i]               # if i is prime\n            for j in 2i:i:n          # inner loop: multiples of i\n                is_prime[j] = false  # mark as composite (element assignment)\n            end\n        end\n    end\n    return is_prime\nend\n\nsieve (generic function with 1 method)\n\n\nこの sieve(n) の構造を図にすると 図 1 のようになる．図では，ネストが深まるほど箱が右へ伸びる．\n\n\n\n\n\n\n図 1: sieve(n) の構造（PAD）．候補を初期化し，外ループ for i in 2:n の各 i について「素数なら内ループ for j = 2i:i:n で倍数を false」を行い，最後に is_prime を返す．\n\n\n\nsieve(n) が返すのは Bool 配列 で，各位置が素数かどうかを表す．\n\nsieve(10)           # whether 1-10 are prime (sequence of true/false)\n\n10-element BitVector:\n 0\n 1\n 1\n 0\n 1\n 0\n 1\n 0\n 0\n 0\n\n\n素数そのものの並びがほしいときは，findall で true の位置 を取り出す．\n\n\n\n\n\n\n重要予測しよう（L1）\n\n\n\n30 以下の素数を，先に自分で書き出して から実行し，照合しよう．\n\n\n\nfindall(sieve(30))   # positions of true = primes\n\n10-element Vector{Int64}:\n  2\n  3\n  5\n  7\n 11\n 13\n 17\n 19\n 23\n 29\n\n\nこれが本当に正しいか，既知の素数列（30 以下の素数）と 照合（L2検証）する： 2, 3, 5, 7, 11, 13, 17, 19, 23, 29．一致していれば，篩は正しく動いている．\n\n\n\n\n\n\nノートエンティティ流：スライスにまとめて代入する\n\n\n\nスライス（第2回）に .= と書くと，その範囲の要素をまとめて書き換える． . が付くのは，右辺の1つの値を範囲の全要素へ配るためである（ブロードキャストと同じ考え方）．\na[2:4] .= 0                 # set the 2nd to 4th elements to 0 (in place)\nこれは 要素代入 の仲間で，配列の 中身 が変わる． a = …（再代入＝名札の貼り替え）とは別物である．\n内側の for ループも，これを使えば 1行のまるごと代入 に書ける（結果は同じ）．\nis_prime[2i:i:n] .= false   # set positions of multiples of i to false at once\n「1つずつループで落とす」か「まとめて代入する」か．処理の流れ で考えるか エンティティ（ひとかたまり） で考えるか，2つの見方を行き来できるようにしておこう．",
+    "title": "第8回：配列の生成・要素代入とふるい",
+    "section": "エラトステネスのふるい",
+    "text": "エラトステネスのふるい\nここまでの道具（配列の生成，要素代入，繰り返し（for），分岐（if），整数の倍数）を すべて統合すると，与えた数以下の素数を求める エラトステネスのふるい ができる．\n考え方はこうである．\n\nまず 2 以上をすべて 素数候補 とみなす（trues(n)）．\n小さい数から順に，素数だとわかった i の 倍数（2i, 3i, …）を 合成数として落とす（false）．\n最後まで落とされなかった数が素数である．\n\n\n\n\n\n\n\nノートPAD の入れ子（外ループ＋内ループ＋分岐）\n\n\n\nふるいは 外ループ（候補 i を回す）の中に 分岐（i が素数なら）があり， さらにその中に 内ループ（i の倍数を落とす）が入っている，入れ子（ネスト）の構造である． ループの中にループがあるので，二重ループ ともいう． この入れ子こそ PAD（処理の流れ図）の真価が出るところで， 授業では Excalidraw で「外→分岐→内」の三重構造を図示する．\n\n\n内ループに出てくる 2i は 2 * i の意味である． Julia では，数と変数を 続けて書くと掛け算になる（2i，3x など）． 数式に近い見た目で書けるので，係数を掛けるときによく使う．\n\nfunction sieve(n)\n    is_prime = trues(n)\n    is_prime[1] = false              # 1 is not prime\n    for i in 2:n                     # outer loop: candidate i\n        if is_prime[i]               # if i is prime\n            for j in 2i:i:n          # inner loop: multiples of i\n                is_prime[j] = false  # mark as composite (indexed assignment)\n            end\n        end\n    end\n    return is_prime\nend\n\nsieve (generic function with 1 method)\n\n\nこの sieve(n) の構造を図にすると 図 1 のようになる．図では，入れ子が深くなるほど箱が右へ伸びる．\n\n\n\n\n\n\n図 1: sieve(n) の構造（PAD）．候補を初期化し，外ループ for i in 2:n の各 i について「素数なら内ループ for j = 2i:i:n で倍数を false」を行い，最後に is_prime を返す．\n\n\n\nsieve(n) が返すのは Bool 配列 で，各位置が素数かどうかを表す．\n\nsieve(10)           # whether 1-10 are prime (sequence of true/false)\n\n10-element BitVector:\n 0\n 1\n 1\n 0\n 1\n 0\n 1\n 0\n 0\n 0\n\n\n素数そのものの並びがほしいときは，findall で true の添字 を取り出す． sieve(n) の k 番目は「k が素数か」を表すので，true の添字の並びがそのまま素数の並びになる．\n\n\n\n\n\n\n重要予測しよう（L1）\n\n\n\n30 以下の素数を，先に自分で書き出して から実行し，照合しよう．\n\n\n\nfindall(sieve(30))   # indices of true = primes\n\n10-element Vector{Int64}:\n  2\n  3\n  5\n  7\n 11\n 13\n 17\n 19\n 23\n 29\n\n\nこれが本当に正しいか，既知の素数列（30 以下の素数）と 照合（L2検証）する： 2, 3, 5, 7, 11, 13, 17, 19, 23, 29．一致していれば，ふるいは正しく動いている．",
     "crumbs": [
-      "第8回：配列の生成・要素代入と篩"
+      "第8回：配列の生成・要素代入とふるい"
     ]
   },
   {
     "objectID": "ch08.html#sec-sieve-bug",
     "href": "ch08.html#sec-sieve-bug",
-    "title": "第8回：配列の生成・要素代入と篩",
-    "section": "篩の落とし穴",
-    "text": "篩の落とし穴\n篩は 境界（off-by-one） を間違えやすい．既知素数列と照合すると，間違いが 発覚 する．\n\n\n\n\n\n\n警告落とし穴：開始を 2i でなく i にすると\n\n\n\n内ループを for j in i:i:n にすると，i 自身（i = i × 1）まで false に落としてしまう． すると「素数だ」と判定したそばから自分を消すので，結果は すべて空 になる．\n\n\n\nfunction sieve_bad(n)\n    is_prime = trues(n)\n    is_prime[1] = false\n    for i in 2:n\n        if is_prime[i]\n            for j in i:i:n           # ← bug: drops i itself too\n                is_prime[j] = false\n            end\n        end\n    end\n    return is_prime\nend\nfindall(sieve_bad(30))   # does not match known primes at all (empty)\n\nInt64[]\n\n\n\n\n\n\n\n\n警告落とし穴：1 を素数として残すと\n\n\n\nis_prime[1] = false を書き忘れると，1 が素数として混ざる（既知素数列に 1 は無い）． ここでも 照合 によって誤りに気づける．\n\n\n正しい篩（2i から，1 は除外）は既知素数列と一致した． 「予測 → 実行 → 既知と照合」 が，アルゴリズムが正しいことを確かめる王道である．",
+    "title": "第8回：配列の生成・要素代入とふるい",
+    "section": "ふるいの落とし穴",
+    "text": "ふるいの落とし穴\nふるいは 境界（off-by-one） を間違えやすい．既知素数列と照合すると，間違いが 発覚 する．\n\n\n\n\n\n\n警告落とし穴：開始を 2i でなく i にすると\n\n\n\n内ループを for j in i:i:n にすると，i 自身（i = i × 1）まで false に落としてしまう． すると「素数だ」と判定したそばから自分を消すので，結果は すべて空 になる．\n\n\n\nfunction sieve_bad(n)\n    is_prime = trues(n)\n    is_prime[1] = false\n    for i in 2:n\n        if is_prime[i]\n            for j in i:i:n           # ← bug: drops i itself too\n                is_prime[j] = false\n            end\n        end\n    end\n    return is_prime\nend\nfindall(sieve_bad(30))   # does not match known primes at all (empty)\n\nInt64[]\n\n\n\n\n\n\n\n\n警告落とし穴：1 を素数として残すと\n\n\n\nis_prime[1] = false を書き忘れると，1 が素数として混ざる（既知素数列に 1 は無い）． ここでも 照合 によって誤りに気づける．\n\n\n正しいふるい（2i から，1 は除外）は既知素数列と一致した． 「予測 → 実行 → 既知と照合」 が，アルゴリズムが正しいことを確かめる王道である．",
     "crumbs": [
-      "第8回：配列の生成・要素代入と篩"
+      "第8回：配列の生成・要素代入とふるい"
     ]
   },
   {
     "objectID": "ch08.html#sec-summary",
     "href": "ch08.html#sec-summary",
-    "title": "第8回：配列の生成・要素代入と篩",
+    "title": "第8回：配列の生成・要素代入とふるい",
     "section": "今回のまとめ",
-    "text": "今回のまとめ\n\n配列の生成：trues(n)，fill(x, n)，zeros(n) / ones(n) でまとめて作る．\n要素代入 a[i] = x は 中身の書き換え（第2回の「読み」に対する「書き」）．\naliasing：b = a は 同じ配列を指す2枚の名札．a の要素を書き換えると b も変わる． 独立させたいときは b = copy(a)．\n再代入 a = a .+ 100（名札の貼り替え）と 要素代入 a[i] = x（中身の書き換え）は別物． 再代入なら b は変わらない．\nエラトステネスの篩：生成・要素代入・繰り返し・分岐を統合した入れ子アルゴリズム． findall(sieve(n)) で素数列を得て，既知素数列と照合して検証する．\n境界（2i か i か，1 の扱い）は 間違えやすい落とし穴 である．既知素数列との照合で発覚させる．\n\n\n\nこの回で使った関数\n\n@show（日本語訳）\ncopy（日本語訳）\nfill（日本語訳）\nfindall（日本語訳）\ntrues（日本語訳）\n\n\n\n\n\n\n\nヒント練習\n\n\n\n\n次を実行したあと，b を予測してから確かめよ．b = a を b = copy(a) に変えるとどうなるか．\na = [5, 6, 7]\nb = a\na[3] = 0\nfindall(sieve(50)) を予測（50 以下の素数）してから実行し，既知素数列と照合せよ．\n内ループを使わず，スライスへのまとめ代入（.=）で書き換えてみよ．findall(sieve(30)) の結果が変わらないことを確かめよ．",
+    "text": "今回のまとめ\n\n配列の生成：trues(n)，fill(x, n)，zeros(n) / ones(n) でまとめて作る．\n要素代入 a[i] = x は 中身の書き換え（第2回の「読み」に対する「書き」）．\naliasing：b = a は 同じ配列を指す2枚の名札．a の要素を書き換えると b も変わる． 独立させたいときは b = copy(a)．\n再代入 a = a .+ 100（名札の貼り替え）と 要素代入 a[i] = x（中身の書き換え）は別物． 再代入なら b は変わらない．\nエラトステネスのふるい：生成・要素代入・繰り返し・分岐を統合した入れ子アルゴリズム． findall(sieve(n)) で素数列を得て，既知素数列と照合して検証する．\n境界（2i か i か，1 の扱い）は 間違えやすい落とし穴 である．既知素数列との照合で発覚させる．\n\n\nこの回で出てきた用語\n\n\n\n用語\n英語\n\n\n\n\nBool 配列\nBoolean array\n\n\n要素代入\nindexed assignment\n\n\naliasing（名札の共有）\naliasing\n\n\nエラトステネスのふるい（篩）\nsieve of Eratosthenes\n\n\n合成数\ncomposite number\n\n\n外ループ，内ループ\nouter loop, inner loop\n\n\n入れ子（ネスト），二重ループ\nnested loop\n\n\n散布図\nscatter plot\n\n\n境界の間違い\noff-by-one error\n\n\n\n\n\n\nこの回で使った関数\n\n@show（日本語訳）\ncopy（日本語訳）\nfill（日本語訳）\nfindall（日本語訳）\ntrues（日本語訳）\n\n\n\n\n\n\n\nヒント練習\n\n\n\n\n次を実行したあと，b を予測してから確かめよ．b = a を b = copy(a) に変えるとどうなるか．\na = [5, 6, 7]\nb = a\na[3] = 0\nfindall(sieve(50)) を予測（50 以下の素数）してから実行し，既知素数列と照合せよ．\n内ループを使わず，スライスへのまとめ代入（.=）で書き換えてみよ．findall(sieve(30)) の結果が変わらないことを確かめよ．",
     "crumbs": [
-      "第8回：配列の生成・要素代入と篩"
+      "第8回：配列の生成・要素代入とふるい"
     ]
   },
   {
     "objectID": "ch08.html#sec-discuss",
     "href": "ch08.html#sec-discuss",
-    "title": "第8回：配列の生成・要素代入と篩",
+    "title": "第8回：配列の生成・要素代入とふるい",
     "section": "みんなで考えよう",
     "text": "みんなで考えよう\n\n\n\n\n\n\nノート答えは配りません\n\n\n\n自分で考える．近くの人と話し合う．\n\n\nsieve(n) の外ループは for i in 2:n と，n まで回している．\n\n外ループはどこまで回せば十分か．\n候補を思いついたら，n まで回す版と結果を比べて確かめよ．いくつかの n で一致したら，正しいと言い切ってよいか．",
     "crumbs": [
-      "第8回：配列の生成・要素代入と篩"
+      "第8回：配列の生成・要素代入とふるい"
     ]
   },
   {
@@ -647,7 +647,7 @@
     "href": "ch02.html#sec-vector",
     "title": "第2回：ベクトルと基本プロット",
     "section": "ベクトル：複数の数をひとつの名前で",
-    "text": "ベクトル：複数の数をひとつの名前で\n[ ] の中に数を並べると ベクトル（数の並び）ができる． ベクトルは ひとつのエンティティ（ひとかたまり） として扱う．\n\nxs = [10, 20, 30, 40]\n\n4-element Vector{Int64}:\n 10\n 20\n 30\n 40\n\n\n連続した値は 範囲 start:step:stop でまとめて作れる．\n\n0:0.5:3\n\n0.0:0.5:3.0\n\n\n\n\n\n\n\n\n警告落とし穴：: と四則演算のどちらが先か\n\n\n\n範囲の : は，加減乗除（+ - * /）より優先順位が低い． だから 2:2:4*2 は (2:2:4)*2 ではなく，* が先に計算されて 2:2:(4*2) ＝ 2:2:8 （＝ [2, 4, 6, 8]）と解釈される．紛らわしいときは 括弧 で囲む（(2:2:4) のように）．\n\n\n\n2:2:4*2      # ':' has low precedence; where does the range end?\n\n2:2:8",
+    "text": "ベクトル：複数の数をひとつの名前で\n[ ] の中に数を並べると ベクトル（数の並び）ができる． ベクトルは ひとかたまり（エンティティ） として扱う．\n\nxs = [10, 20, 30, 40]\n\n4-element Vector{Int64}:\n 10\n 20\n 30\n 40\n\n\n連続した値は 範囲 start:step:stop でまとめて作れる．\n\n0:0.5:3\n\n0.0:0.5:3.0\n\n\n\n\n\n\n\n\n警告落とし穴：: と四則演算のどちらが先か\n\n\n\n範囲の : は，加減乗除（+ - * /）より優先順位が低い． だから 2:2:4*2 は (2:2:4)*2 ではなく，* が先に計算されて 2:2:(4*2) ＝ 2:2:8 （＝ [2, 4, 6, 8]）と解釈される．紛らわしいときは 括弧 で囲む（(2:2:4) のように）．\n\n\n\n2:2:4*2      # ':' has low precedence; where does the range end?\n\n2:2:8",
     "crumbs": [
       "第2回：ベクトルと基本プロット"
     ]
@@ -657,7 +657,7 @@
     "href": "ch02.html#sec-broadcast",
     "title": "第2回：ベクトルと基本プロット",
     "section": "スカラー倍とブロードキャスト",
-    "text": "スカラー倍とブロードキャスト\nベクトルには，もとから定義された演算がある．スカラー倍（ベクトルを何倍かに伸ばす）は そのまま書ける（ドットは要らない）．\n\n2 * [1, 2, 3]            # scalar multiplication\n\n3-element Vector{Int64}:\n 2\n 4\n 6\n\n\n一方，「全要素に同じ数を足す」は定義されていない． ベクトルとスカラーは 形が違う ので，そのままでは足せない． （@errmsg は，わざとエラーになる式の エラーメッセージだけ を短く表示する補助である．）\n\n@errmsg [1, 2, 3] + 1    # vector plus scalar\n\n\nMethodError: no method matching +(::Vector{Int64}, ::Int64)\nFor element-wise addition, use broadcasting with dot syntax: array .+ scalar\nThe function `+` exists, but no method is defined for this combination of argument types.\n\nClosest candidates are:\n  +(::Any, ::Any, ::Any, ::Any...)\n   @ Base operators.jl:596\n  +(::BigInt, ::Union{Int16, Int32, Int64, Int8})\n   @ Base gmp.jl:550\n  +(::Complex{Bool}, ::Real)\n   @ Base complex.jl:323\n  ...\n\n\n\n\n\nそこで ブロードキャスト（演算子に . を付ける）を使う．. は 「スカラーを同じ要素数のベクトルとみなして，要素ごとに演算せよ」 という指示である．\n\n[1, 2, 3] .+ 1           # treat 1 as [1,1,1] and add elementwise\n\n3-element Vector{Int64}:\n 2\n 3\n 4\n\n\nべき乗 ^（第1回）も同じである．ベクトルの2乗は定義されていない．\n\n@errmsg [1, 2, 3] ^ 2    # vector to the power 2\n\n\nMethodError: no method matching ^(::Vector{Int64}, ::Int64)\nThe function `^` exists, but no method is defined for this combination of argument types.\n\nClosest candidates are:\n  ^(::BigInt, ::Integer)\n   @ Base gmp.jl:649\n  ^(::Missing, ::Integer)\n   @ Base missing.jl:155\n  ^(::Missing, ::Number)\n   @ Base missing.jl:123\n  ...\n\n\n\n\n\n要素ごとに2乗するには，^ にも . を付けて .^ と書く．\n\n[1, 2, 3] .^ 2           # square each element\n\n3-element Vector{Int64}:\n 1\n 4\n 9\n\n\n\n\n\n\n\n\n重要峻別しよう（今回のかなめ）\n\n\n\n\nスカラー × ベクトル 2 * xs … 許される（ベクトルの伸縮＝定義済み．ドット不要）．\nベクトル ＋ スカラー xs + 1 … ダメ（未定義）→ ブロードキャスト xs .+ 1．\nベクトルのべき乗 xs ^ 2 … ダメ（未定義）→ ブロードキャスト xs .^ 2．\n\n「数どうしと同じようには書けない演算を，要素ごとにやりたい」ときに . を付ける．\n\n\n\n\n\n\n\n\n重要予測しよう（L1）\n\n\n\n[10, 20, 30] .+ 5 と 2 * [1, 2, 3] は何になるか，実行前に予想しよう．\n\n\n\n[10, 20, 30] .+ 5\n\n3-element Vector{Int64}:\n 15\n 25\n 35",
+    "text": "スカラー倍とブロードキャスト\nベクトルには，もとから定義された演算がある．スカラー倍（ベクトルを何倍かに伸ばす）は そのまま書ける（ドットは要らない）．\n\n2 * [1, 2, 3]            # scalar multiplication\n\n3-element Vector{Int64}:\n 2\n 4\n 6\n\n\n一方，「全要素に同じ数を足す」は定義されていない． ベクトルとスカラーは 形が違う ので，そのままでは足せない． （@errmsg は，わざとエラーになる式の エラーメッセージだけ を短く表示する補助である．）\n\n@errmsg [1, 2, 3] + 1    # vector plus scalar\n\n\nMethodError: no method matching +(::Vector{Int64}, ::Int64)\nFor element-wise addition, use broadcasting with dot syntax: array .+ scalar\nThe function `+` exists, but no method is defined for this combination of argument types.\n\nClosest candidates are:\n  +(::Any, ::Any, ::Any, ::Any...)\n  +(::BigInt, ::Union{Int16, Int32, Int64, Int8})\n  +(::Complex{Bool}, ::Real)\n  ...\n\n\n\n\n\nそこで ブロードキャスト（演算子に . を付ける）を使う．. は 「スカラーを同じ要素数のベクトルとみなして，要素ごとに演算せよ」 という指示である．\n\n[1, 2, 3] .+ 1           # treat 1 as [1,1,1] and add elementwise\n\n3-element Vector{Int64}:\n 2\n 3\n 4\n\n\nべき乗 ^（第1回）も同じである．ベクトルの2乗は定義されていない．\n\n@errmsg [1, 2, 3] ^ 2    # vector to the power 2\n\n\nMethodError: no method matching ^(::Vector{Int64}, ::Int64)\nThe function `^` exists, but no method is defined for this combination of argument types.\n\nClosest candidates are:\n  ^(::BigInt, ::Integer)\n  ^(::Missing, ::Integer)\n  ^(::Missing, ::Number)\n  ...\n\n\n\n\n\n要素ごとに2乗するには，^ にも . を付けて .^ と書く．\n\n[1, 2, 3] .^ 2           # square each element\n\n3-element Vector{Int64}:\n 1\n 4\n 9\n\n\n\n\n\n\n\n\n重要峻別しよう（今回のかなめ）\n\n\n\n\nスカラー × ベクトル 2 * xs … 許される（ベクトルの伸縮＝定義済み．ドット不要）．\nベクトル ＋ スカラー xs + 1 … ダメ（未定義）→ ブロードキャスト xs .+ 1．\nベクトルのべき乗 xs ^ 2 … ダメ（未定義）→ ブロードキャスト xs .^ 2．\n\n「数どうしと同じようには書けない演算を，要素ごとにやりたい」ときに . を付ける．\n\n\n\n\n\n\n\n\n重要予測しよう（L1）\n\n\n\n[10, 20, 30] .+ 5 と 2 * [1, 2, 3] は何になるか，実行前に予想しよう．\n\n\n\n[10, 20, 30] .+ 5\n\n3-element Vector{Int64}:\n 15\n 25\n 35",
     "crumbs": [
       "第2回：ベクトルと基本プロット"
     ]
@@ -757,7 +757,7 @@
     "href": "index.html#sec-contents",
     "title": "はじめに",
     "section": "各回の内容",
-    "text": "各回の内容\n\n第I部　命令型の素地\n\n\n\n第1回\n変数・代入・再代入．変数は「箱」ではなく「名札」\n\n\n第2回\nベクトルと基本プロット．全部を変換するならブロードキャスト，一部を選ぶなら添字\n\n\n第3回\nfor文と総和．パラメータを変えて曲線を重ねる\n\n\n\n\n\n第II部　数理題材と概念の拡張\n\n\n\n第4回\n対数グラフで直線化する．べき乗則は両対数，指数則は片対数で直線になる\n\n\n第5回\n平面図形の変形．平行移動，伸縮，回転\n\n\n第6回\n条件分岐．はさみうち法を手で回してみる\n\n\n第7回\n関数定義の初歩．はさみうちの1ステップを関数にする\n\n\n\n\n\n第III部　数値・配列操作・抽象化\n\n\n\n第8回\n配列の生成と要素代入．エラトステネスの篩\n\n\n第9回\n整数は有限のビット世界．剰余演算とユークリッド互除法\n\n\n第10回\n浮動小数点は有限の有効数字．桁落ちと情報落ち\n\n\n第11回\n復習．落とし穴の理由を，自分のことばで言う\n\n\n第12回\n反復の設計．収束の打ち切りと数値積分\n\n\n第13回\n関数の作り込み．既定値，複数戻り値，高階関数\n\n\n第14回\n行列と回転行列\n\n\n第15回\n複素数とガウス平面．回転の3つの表し方が一致する",
+    "text": "各回の内容\n\n第I部　命令型の素地\n\n\n\n第1回\n変数・代入・再代入．変数は「箱」ではなく「名札」\n\n\n第2回\nベクトルと基本プロット．全部を変換するならブロードキャスト，一部を選ぶなら添字\n\n\n第3回\nfor文と総和．パラメータを変えて曲線を重ねる\n\n\n\n\n\n第II部　数理題材と概念の拡張\n\n\n\n第4回\n対数グラフで直線化する．べき乗則は両対数，指数則は片対数で直線になる\n\n\n第5回\n平面図形の変形．平行移動，伸縮，回転\n\n\n第6回\n条件分岐．はさみうち法を手で回してみる\n\n\n第7回\n関数定義の初歩．はさみうちの1ステップを関数にする\n\n\n\n\n\n第III部　数値・配列操作・抽象化\n\n\n\n第8回\n配列の生成と要素代入．エラトステネスのふるい\n\n\n第9回\n整数は有限のビット世界．剰余演算とユークリッド互除法\n\n\n第10回\n浮動小数点は有限の有効数字．桁落ちと情報落ち\n\n\n第11回\n復習．落とし穴の理由を，自分のことばで言う\n\n\n第12回\n反復の設計．収束の打ち切りと数値積分\n\n\n第13回\n関数の作り込み．既定値，複数戻り値，高階関数\n\n\n第14回\n行列と回転行列\n\n\n第15回\n複素数とガウス平面．回転の3つの表し方が一致する",
     "crumbs": [
       "はじめに"
     ]
@@ -1157,7 +1157,7 @@
     "href": "ch07.html#sec-arity",
     "title": "第7回：関数定義の初歩",
     "section": "落とし穴：引数の数が合わないとき",
-    "text": "落とし穴：引数の数が合わないとき\nbisect(f, a, b) は 3つの引数 を受け取る関数として定義した． 引数の数が合わないと，Julia は 一致する定義を見つけられず エラーになる．\n\n\n\n\n\n\n警告落とし穴：引数が足りない\n\n\n\nbisect(1.0, 2.0) は引数が2つしかないため，MethodError（一致する定義がない）になる．\n\n\n\n@errmsg bisect(1.0, 2.0)     # only 2 arguments, but bisect takes 3\n\nMethodError: no method matching bisect(::Float64, ::Float64)\nThe function `bisect` exists, but no method is defined for this combination of argument types.\n\nClosest candidates are:\n  bisect(::Any, ::Any, !Matched::Any)\n\n\n\n引数は 過不足なく 渡す，という約束（インタフェース）を守る必要がある．",
+    "text": "落とし穴：引数の数が合わないとき\nbisect(f, a, b) は 3つの引数 を受け取る関数として定義した． 引数の数が合わないと，Julia は 一致する定義を見つけられず エラーになる．\n\n\n\n\n\n\n警告落とし穴：引数が足りない\n\n\n\nbisect(1.0, 2.0) は引数が2つしかないため，MethodError（一致する定義がない）になる．\n\n\n\n@errmsg bisect(1.0, 2.0)     # only 2 arguments, but bisect takes 3\n\n\nMethodError: no method matching bisect(::Float64, ::Float64)\nThe function `bisect` exists, but no method is defined for this combination of argument types.\n\nClosest candidates are:\n  bisect(::Any, ::Any, ::Any)\n\n\n\n\n\n引数は 過不足なく 渡す，という約束（インタフェース）を守る必要がある．",
     "crumbs": [
       "第7回：関数定義の初歩"
     ]
@@ -1167,7 +1167,7 @@
     "href": "ch07.html#sec-summary",
     "title": "第7回：関数定義の初歩",
     "section": "今回のまとめ",
-    "text": "今回のまとめ\n\n代入文形式 f(x) = x^2 - 2：式に名前をつける＝関数定義．x が 引数，計算結果が 戻り値．\nブロック形式 function … end：複数行の処理を関数に．return した値が 戻り値．\nはさみうちの1ステップを bisect(f, a, b) に括り出し，新区間を 2要素ベクトル [a, c]／[c, b] で返す（判定したい関数 f も引数で渡す）．\n関数にすると，同じ1行の繰り返し で区間が半分ずつ狭まり \\(\\sqrt{2}\\) を挟み込む．\n関数内の c は 局所変数．有効範囲（スコープ）は関数の中だけで，外の同名変数に影響しない．\n\n\n\n\n\n\n\nヒント練習\n\n\n\n\nbisect(f, 1.0, 1.5) の戻り値を 予測してから 確かめよ（中点は \\(c = 1.25\\)，\\(f(1.25)\\) の符号を考える）．\nab = [1.0, 2.0] から ab = bisect(f, ab[1], ab[2]) を 6回 繰り返し，区間の幅が \\(\\sqrt{2}\\) をどれだけ細かく挟むか観察せよ．",
+    "text": "今回のまとめ\n\n代入文形式 f(x) = x^2 - 2：式に名前をつける＝関数定義．x が 引数，計算結果が 戻り値．\nブロック形式 function … end：複数行の処理を関数に．return した値が 戻り値．\nはさみうちの1ステップを bisect(f, a, b) に括り出し，新区間を 2要素ベクトル [a, c]／[c, b] で返す（判定したい関数 f も引数で渡す）．\n関数にすると，同じ1行の繰り返し で区間が半分ずつ狭まり \\(\\sqrt{2}\\) を挟み込む．\n関数内の c は 局所変数．有効範囲（スコープ）は関数の中だけで，外の同名変数に影響しない．\n\n\nこの回で出てきた用語\n\n\n\n用語\n英語\n\n\n\n\n関数，関数定義\nfunction, function definition\n\n\n代入文形式\nassignment form\n\n\nブロック形式\nfunction … end block\n\n\n引数\nargument\n\n\n戻り値\nreturn value\n\n\n局所変数\nlocal variable\n\n\nスコープ\nscope\n\n\n\n\n\n\n\n\n\nヒント練習\n\n\n\n\nbisect(f, 1.0, 1.5) の戻り値を 予測してから 確かめよ（中点は \\(c = 1.25\\)，\\(f(1.25)\\) の符号を考える）．\nab = [1.0, 2.0] から ab = bisect(f, ab[1], ab[2]) を 6回 繰り返し，区間の幅が \\(\\sqrt{2}\\) をどれだけ細かく挟むか観察せよ．",
     "crumbs": [
       "第7回：関数定義の初歩"
     ]
@@ -1594,5 +1594,25 @@
     "title": "発展：ファイルとパス",
     "section": "まとめ",
     "text": "まとめ\n\nファイルを触る前に pwd()．いま居る場所が，フォルダ名なしのファイル名の意味を決める．\nreaddir() で，いま居る場所の中身が見える．notebook のファイル名があれば同じ場所に居る．\nパスは joinpath で組み立てる．区切り文字（\\ か /）を自分で書かない．\n落とし穴：\"C:\\Users\" は \\U が特別な意味に取られて 読み込む段階でエラー． raw\"...\"／\"\\\\\"／\"/\" のどれかにする．この教材は / と joinpath を勧める．\n書き込みは open(fn, \"w\") → println(f, s) → close(f)．do ... end なら close を忘れない．\n読み込みは eachline(fn)（1行ずつ）か readlines(fn)（配列で）．open は要らない．\n書いたら 確かめる：isfile で存在を，読み戻しで中身を．さらに エクスプローラとメモ帳でも見る．\n桁をそろえて表示するには using Printf と @printf／@sprintf．% の数と値の数を合わせる．\n図の中の文字は英語．漢字は Markdown セルの文章に書く．\n\n\n\n\n\n\n\nヒント練習\n\n\n\n\npwd() を，この資料の .ipynb と .jl の両方で実行し，同じ値になるか確かめよ． 違った場合，どちらがどこを指しているか（notebook の場所か，VS Code で開いたフォルダか）を調べよ．\njoinpath(pwd(), \"data\", \"a.csv\") を予測してから確かめよ．自分のPCではどんな文字列になるか．\nreaddir() の結果の中に，いま開いている notebook のファイル名はあるか．無ければ，どこに居るのか．\n\"hello3.txt\" に，for で 1 から 5 までの数を1行ずつ書き，読み戻して確かめよ．\n4で書いたファイルの中身を @printf で桁をそろえて画面に表示せよ（例：%4d）．\nopen(fn, \"w\") は既にあるファイルの中身を捨てる．hello1.txt に対して もう一度 open(..., \"w\") を 実行してから何も書かずに close すると，中身はどうなるか．予測してから確かめよ（確かめたあと作り直してよい）．"
+  },
+  {
+    "objectID": "ch08.html#sec-findall",
+    "href": "ch08.html#sec-findall",
+    "title": "第8回：配列の生成・要素代入とふるい",
+    "section": "true の添字を取り出す：findall",
+    "text": "true の添字を取り出す：findall\nBool 配列（true と false の並び）に findall を使うと，true が入っている要素の添字 を，小さい順に並べた配列が返る． 返るのは要素の値（true）ではなく 添字 である．\n\n\n\n\n\n\n重要予測しよう（L1）\n\n\n\n下の findall は何を返すか．実行する前に予想しよう．\n\n\n\nfindall([true, false, true, false])   # indices of true\n\n2-element Vector{Int64}:\n 1\n 3\n\n\ntrue が1つもないときは，空の配列 が返る（エラーにはならない）．\n\nfindall([false, false])               # no true at all\n\nInt64[]\n\n\nこの findall は，次のふるいで求めた結果から素数を取り出すときに使う．",
+    "crumbs": [
+      "第8回：配列の生成・要素代入とふるい"
+    ]
+  },
+  {
+    "objectID": "ch08.html#sec-scatter",
+    "href": "ch08.html#sec-scatter",
+    "title": "第8回：配列の生成・要素代入とふるい",
+    "section": "素数の位置を図にする",
+    "text": "素数の位置を図にする\nsieve(n) が返す Bool 配列は，plot でそのまま図にできる（true は 1，false は 0 として描かれる）．\n\n\n\n\n\n\n重要予測しよう（L1）\n\n\n\nplot(1:30, sieve(30)) はどんな図になるか．その図から，どこが素数かをひと目で読み取れるだろうか．\n\n\n\nplot(1:30, sieve(30))      # line plot of the Bool array\n\n\n\n\nplot は隣どうしの点を線で結ぶ． そのため 0 と 1 のあいだを上下する線になり，どこが素数かが読みにくい． しかも，整数 k と k+1 のあいだの値には意味がないので，線で結ぶ理由もない． このようなデータは 点だけ を打つ（このような図を 散布図 という）．それには scatter を使う．\n\nscatter(1:30, sieve(30))   # points only\n\n\n\n\nscatter(xs, ys) は plot(xs, ys, seriestype=:scatter) と同じ図を描く． 重ね描きには，plot! と同じように scatter! を使う．\n\n\n\n\n\n\nノートひとかたまりで書く：スライスにまとめて代入する\n\n\n\nスライス（第2回）に .= と書くと，その範囲の要素をまとめて書き換える． . が付くのは，右辺の1つの値を範囲の全要素へ配るためである（ブロードキャストと同じ考え方）．\na[2:4] .= 0                 # set the 2nd to 4th elements to 0 (in place)\nこれは 要素代入 の仲間で，配列の 中身 が変わる． a = …（再代入＝名札の貼り替え）とは別物である．\n内ループも，これを使えば 1行のまるごと代入 に書ける（結果は同じ）．\nis_prime[2i:i:n] .= false   # set positions of multiples of i to false at once\n「1つずつループで落とす」か「まとめて代入する」か．処理の流れ で考えるか 配列をひとかたまり（エンティティ） として考えるか，2つの見方を行き来できるようにしておこう．",
+    "crumbs": [
+      "第8回：配列の生成・要素代入とふるい"
+    ]
   }
 ]

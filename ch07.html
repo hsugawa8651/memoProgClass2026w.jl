@@ -225,7 +225,7 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./ch08.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">第8回：配列の生成・要素代入と篩</span></a>
+ <span class="menu-text">第8回：配列の生成・要素代入とふるい</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -295,7 +295,10 @@ window.Quarto = {
   <li><a href="#sec-repeat" id="toc-sec-repeat" class="nav-link" data-scroll-target="#sec-repeat">繰り返し呼ぶ：ベタ書きが1行に</a></li>
   <li><a href="#sec-scope" id="toc-sec-scope" class="nav-link" data-scroll-target="#sec-scope">局所変数とスコープ：関数の中の名前は外に漏れない</a></li>
   <li><a href="#sec-arity" id="toc-sec-arity" class="nav-link" data-scroll-target="#sec-arity">落とし穴：引数の数が合わないとき</a></li>
-  <li><a href="#sec-summary" id="toc-sec-summary" class="nav-link" data-scroll-target="#sec-summary">今回のまとめ</a></li>
+  <li><a href="#sec-summary" id="toc-sec-summary" class="nav-link" data-scroll-target="#sec-summary">今回のまとめ</a>
+  <ul class="collapse">
+  <li><a href="#この回で出てきた用語" id="toc-この回で出てきた用語" class="nav-link" data-scroll-target="#この回で出てきた用語">この回で出てきた用語</a></li>
+  </ul></li>
   <li><a href="#sec-discuss" id="toc-sec-discuss" class="nav-link" data-scroll-target="#sec-discuss">みんなで考えよう</a></li>
   </ul>
 </nav>
@@ -612,12 +615,15 @@ F = \frac{9}{5}C + 32
 <div id="28" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@errmsg</span> <span class="fu">bisect</span>(<span class="fl">1.0</span>, <span class="fl">2.0</span>)     <span class="co"># only 2 arguments, but bisect takes 3</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>MethodError: no method matching bisect(::Float64, ::Float64)
+<div class="ansi-escaped-output">
+<pre>MethodError: no method matching bisect(::Float64, ::Float64)
 The function `bisect` exists, but no method is defined for this combination of argument types.
 
 Closest candidates are:
-  bisect(::Any, ::Any, !Matched::Any)
-</code></pre>
+  bisect(::Any, ::Any, <span class="ansi-bright-red-fg">::Any</span>)
+
+</pre>
+</div>
 </div>
 </div>
 <p>引数は <strong>過不足なく</strong> 渡す，という約束（インタフェース）を守る必要がある．</p>
@@ -631,6 +637,46 @@ Closest candidates are:
 <li>関数にすると，<strong>同じ1行の繰り返し</strong> で区間が半分ずつ狭まり <span class="math inline">\(\sqrt{2}\)</span> を挟み込む．</li>
 <li>関数内の <code>c</code> は <strong>局所変数</strong>．有効範囲（<strong>スコープ</strong>）は関数の中だけで，外の同名変数に影響しない．</li>
 </ul>
+<section id="この回で出てきた用語" class="level3">
+<h3 class="anchored" data-anchor-id="この回で出てきた用語">この回で出てきた用語</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>用語</th>
+<th>英語</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="#sec-assignform">関数，関数定義</a></td>
+<td>function, function definition</td>
+</tr>
+<tr class="even">
+<td><a href="#sec-assignform">代入文形式</a></td>
+<td>assignment form</td>
+</tr>
+<tr class="odd">
+<td><a href="#sec-blockform">ブロック形式</a></td>
+<td><code>function … end</code> block</td>
+</tr>
+<tr class="even">
+<td><a href="#sec-assignform">引数</a></td>
+<td>argument</td>
+</tr>
+<tr class="odd">
+<td><a href="#sec-assignform">戻り値</a></td>
+<td>return value</td>
+</tr>
+<tr class="even">
+<td><a href="#sec-scope">局所変数</a></td>
+<td>local variable</td>
+</tr>
+<tr class="odd">
+<td><a href="#sec-scope">スコープ</a></td>
+<td>scope</td>
+</tr>
+</tbody>
+</table>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -647,6 +693,7 @@ Closest candidates are:
 </ol>
 </div>
 </div>
+</section>
 </section>
 <section id="sec-discuss" class="level2">
 <h2 class="anchored" data-anchor-id="sec-discuss">みんなで考えよう</h2>
@@ -1080,8 +1127,8 @@ Closest candidates are:
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./ch08.html" class="pagination-link" aria-label="第8回：配列の生成・要素代入と篩">
-        <span class="nav-page-text">第8回：配列の生成・要素代入と篩</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./ch08.html" class="pagination-link" aria-label="第8回：配列の生成・要素代入とふるい">
+        <span class="nav-page-text">第8回：配列の生成・要素代入とふるい</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>
