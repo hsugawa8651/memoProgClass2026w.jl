@@ -61,7 +61,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </style>
 
 
-<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="site_libs/quarto-nav/headroom.min.js"></script>
 <script src="site_libs/clipboard/clipboard.min.js"></script>
 <script src="site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -107,6 +107,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "サーチ"
   }
 }</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -287,16 +290,15 @@ window.Quarto = {
    
   <ul>
   <li><a href="#sec-twos-complement" id="toc-sec-twos-complement" class="nav-link active" data-scroll-target="#sec-twos-complement">整数は有限のビット世界（2の補数）</a></li>
-  <li><a href="#sec-overflow" id="toc-sec-overflow" class="nav-link" data-scroll-target="#sec-overflow">オーバーフロー：有限だから一周する</a></li>
-  <li><a href="#sec-myfactorial" id="toc-sec-myfactorial" class="nav-link" data-scroll-target="#sec-myfactorial">発展：自作の階乗関数で型のしくみを見る</a>
-  <ul class="collapse">
-  <li><a href="#sec-myfactorial-gamma" id="toc-sec-myfactorial-gamma" class="nav-link" data-scroll-target="#sec-myfactorial-gamma">落とし穴：<code>myfactorial(3.2)</code> は何を計算しているか</a></li>
-  </ul></li>
+  <li><a href="#sec-overflow" id="toc-sec-overflow" class="nav-link" data-scroll-target="#sec-overflow">オーバーフロー（桁あふれ）：有限だから一周する</a></li>
   <li><a href="#sec-div-rem" id="toc-sec-div-rem" class="nav-link" data-scroll-target="#sec-div-rem">整数の除算・剰余</a></li>
+  <li><a href="#sec-tally" id="toc-sec-tally" class="nav-link" data-scroll-target="#sec-tally">余りで分類して数える</a></li>
+  <li><a href="#sec-square-mod" id="toc-sec-square-mod" class="nav-link" data-scroll-target="#sec-square-mod">平方数を余りで分類する</a></li>
   <li><a href="#sec-euclid" id="toc-sec-euclid" class="nav-link" data-scroll-target="#sec-euclid">ユークリッド互除法（最大公約数）</a>
   <ul class="collapse">
   <li><a href="#sec-while" id="toc-sec-while" class="nav-link" data-scroll-target="#sec-while">回数が決まらない繰り返し：<code>while</code></a></li>
   </ul></li>
+  <li><a href="#sec-floor-ceil" id="toc-sec-floor-ceil" class="nav-link" data-scroll-target="#sec-floor-ceil">床関数と天井関数</a></li>
   <li><a href="#sec-summary" id="toc-sec-summary" class="nav-link" data-scroll-target="#sec-summary">今回のまとめ</a>
   <ul class="collapse">
   <li><a href="#この回で使った関数" id="toc-この回で使った関数" class="nav-link" data-scroll-target="#この回で使った関数">この回で使った関数</a></li>
@@ -327,23 +329,10 @@ window.Quarto = {
 </header>
 
 
-<p>今回の背骨は <strong>「整数は有限のビット世界，すなわち2の補数．だから溢れて一周する」</strong> である． コンピュータの整数は，数学の整数（いくらでも大きくできる）とは違い， <strong>決まったビット数の中</strong>に収められている．<code>Int8</code>（8ビット）で <strong>溢れ（オーバーフロー）</strong> を 目で見て，<code>bitstring</code> で <strong>2の補数</strong> のしくみをのぞく． あわせて，整数の <strong>除算・剰余</strong>（<code>div</code>・<code>rem</code>・<code>mod</code>）と， それらを使う <strong>ユークリッド互除法</strong> を関数として書く．</p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-ノート
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><strong>整数（第9回）＝有限で溢れる</strong>，<strong>浮動小数点（<a href="./ch10.html">第10回</a>）＝丸めでズレる</strong>． この2回は対になっていて，あわせて <strong>「計算機の数 ≠ 数学の数」</strong> を学ぶ． 今回は前半（整数）を扱う．</p>
-</div>
-</div>
+<p>今回の背骨は <strong>「整数は有限のビット世界，すなわち2の補数．だからあふれて一周する」</strong> である． コンピュータの整数は，数学の整数（いくらでも大きくできる）とは違い， <strong>決まったビット数の中</strong>に収められている．<code>Int8</code>（8ビット）で <strong>あふれ（オーバーフロー）</strong> を 目で見て，<code>bitstring</code> で <strong>2の補数</strong> のしくみをのぞく． あわせて，整数の <strong>除算・剰余</strong>（<code>div</code>・<code>rem</code>・<code>mod</code>）と， それらを使う <strong>ユークリッド互除法</strong> を関数として書く．</p>
 <section id="sec-twos-complement" class="level2" data-index="整数, 2の補数, ビット, Int8">
 <h2 data-index="整数, 2の補数, ビット, Int8" class="anchored" data-anchor-id="sec-twos-complement">整数は有限のビット世界（2の補数）</h2>
-<p>ふだん使う整数の型 <code>Int64</code> は64ビットだが，溢れを <strong>見える化</strong> するために， ここではわざと小さな <code>Int8</code>（<strong>8ビット</strong>）を使う． 8ビットで表せる整数は <strong>−128 から 127 まで</strong> の256個だけである．</p>
+<p>ふだん使う整数の型 <code>Int64</code> は64ビットだが，あふれを <strong>見える化</strong> するために， ここではわざと小さな <code>Int8</code>（<strong>8ビット</strong>）を使う． 8ビットで表せる整数は <strong>−128 から 127 まで</strong> の256個だけである．</p>
 <p>その範囲の両端は <code>typemax</code>（最大値）・<code>typemin</code>（最小値）で確かめられる．</p>
 <div id="4" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">typemax</span>(<span class="dt">Int8</span>), <span class="fu">typemin</span>(<span class="dt">Int8</span>)    <span class="co"># the two ends of the range</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
@@ -388,12 +377,12 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>全部1のビット並びが <code>-1</code></strong> になるのが <strong>2の補数</strong> という方式である． 直感に反するが，これには大きな利点がある： <strong><code>x</code> のビット並びに <code>1</code> を足していくと，<code>127</code> の次が <code>-128</code> へ自然につながり， 1本の輪（リング）になる</strong>．だから「足し算回路」だけで負の数も正しく扱える． 深入りはしないが，<strong>「整数は有限の輪っかになっている」</strong> とだけ覚えておこう．</p>
+<p>8ビットの <strong>2の補数</strong> では，負の数 <span class="math inline">\(-a\)</span>（<span class="math inline">\(1 \le a \le 128\)</span>）を，<span class="math inline">\(256 - a\)</span> のビット並びで表す． 例：<code>-1</code> は <code>255</code>（<code>11111111</code>），<code>-3</code> は <code>253</code>（<code>11111101</code>），<code>-128</code> は <code>128</code>（<code>10000000</code>）． このため <strong>全部1のビット並びが <code>-1</code></strong> になる． 直感に反するが，これには大きな利点がある： <strong><code>x</code> のビット並びに <code>1</code> を足していくと，<code>127</code> の次が <code>-128</code> へ自然につながり， 1本の輪（リング）になる</strong>．だから「足し算回路」だけで負の数も正しく扱える． 深入りはしないが，<strong>「整数は有限の輪っかになっている」</strong> とだけ覚えておこう．</p>
 </div>
 </div>
 </section>
-<section id="sec-overflow" class="level2" data-index="オーバーフロー, 整数>溢れ, factorial">
-<h2 data-index="オーバーフロー, 整数>溢れ, factorial" class="anchored" data-anchor-id="sec-overflow">オーバーフロー：有限だから一周する</h2>
+<section id="sec-overflow" class="level2" data-index="オーバーフロー, 桁あふれ, 整数>あふれ">
+<h2 data-index="オーバーフロー, 桁あふれ, 整数>あふれ" class="anchored" data-anchor-id="sec-overflow">オーバーフロー（桁あふれ）：有限だから一周する</h2>
 <p>整数が有限の輪なら，<strong>最大値の次に1を足すとどうなるか</strong>．</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -424,7 +413,7 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>Int8</code> の最大値 <code>127</code> に <code>1</code> を足すと，<code>128</code> ではなく <strong><code>-128</code>（最小値）</strong> になる． エラーも警告も出ず，<strong>静かに間違った値</strong>を返すのがこわいところである． これが <strong>オーバーフロー（溢れて一周）</strong> ＝2の補数の輪が一周した瞬間である．</p>
+<p><code>Int8</code> の最大値 <code>127</code> に <code>1</code> を足すと，<code>128</code> ではなく <strong><code>-128</code>（最小値）</strong> になる． エラーも警告も出ず，<strong>静かに間違った値</strong>を返すのがこわいところである． これが <strong>オーバーフロー（あふれて一周）</strong> ＝2の補数の輪が一周した瞬間である．</p>
 </div>
 </div>
 <div id="12" class="cell" data-execution_count="1">
@@ -433,14 +422,14 @@ window.Quarto = {
 <pre><code>-56</code></pre>
 </div>
 </div>
-<p>同じことは，ふだんの <code>Int64</code>（64ビット，範囲は約 ±9.2×10¹⁸）でも起こる． 重要なのは，<strong>整数どうしの加減乗算（<code>+</code>・<code>-</code>・<code>*</code>）は，溢れても警告もエラーも出さず， 静かに一周する</strong>ということである．だから気づきにくい．</p>
+<p>同じことは，ふだんの <code>Int64</code>（64ビット，範囲は約 ±9.2×10¹⁸）でも起こる． 重要なのは，<strong>整数どうしの加減乗算（<code>+</code>・<code>-</code>・<code>*</code>）は，あふれても警告もエラーも出さず， 静かに一周する</strong>ということである．だから気づきにくい．</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">警告</span>落とし穴：<code>Int64</code> の加算も静かに溢れる
+<span class="screen-reader-only">警告</span>落とし穴：<code>Int64</code> の加算も静かにあふれる
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -454,125 +443,46 @@ window.Quarto = {
 </div>
 </div>
 </section>
-<section id="sec-myfactorial" class="level2" data-index="階乗, 関数定義, 多重ディスパッチ, ガンマ関数">
-<h2 data-index="階乗, 関数定義, 多重ディスパッチ, ガンマ関数" class="anchored" data-anchor-id="sec-myfactorial">発展：自作の階乗関数で型のしくみを見る</h2>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-ノート
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>ここから先は <strong>発展（必修ではない）</strong>．「同じコードが型によって結果を変える」しくみに 興味がある人向けである．読み飛ばして，次の <strong>「整数の除算・剰余」</strong> へ進んでよい．</p>
-</div>
-</div>
-<p>階乗 <code>n! = 1·2·⋯·n</code> は急速に大きくなる．自分で <strong><code>myfactorial</code></strong> を定義してみよう （for と総和＝<a href="./ch03.html">第3回</a>，関数定義＝<a href="./ch07.html">第7回</a>）．</p>
-<div id="16" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">myfactorial</span>(n)</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> <span class="fu">one</span>(n)                  <span class="co"># "1" of the same type as n (the key trick)</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>n</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>        p <span class="op">=</span> p <span class="op">*</span> k</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> p</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="1">
-<pre><code>myfactorial (generic function with 1 method)</code></pre>
-</div>
-</div>
-<p>同じ関数を，<strong>引数の型を変えて</strong>呼ぶ．</p>
-<div id="18" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">myfactorial</span>(<span class="fl">5</span>)                  <span class="co"># check against 5! by hand</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="1">
-<pre><code>120</code></pre>
-</div>
-</div>
-<div id="20" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">myfactorial</span>(<span class="fl">21</span>)                 <span class="co"># does 21! fit in Int64?</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="1">
-<pre><code>-4249290049419214848</code></pre>
-</div>
-</div>
-<div id="22" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">myfactorial</span>(<span class="fl">21.0</span>)               <span class="co"># Float -&gt; no overflow but approximate</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="1">
-<pre><code>5.109094217170944e19</code></pre>
-</div>
-</div>
-<div id="24" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">myfactorial</span>(<span class="fu">big</span>(<span class="fl">21</span>))            <span class="co"># BigInt -&gt; grows in digits and stays exact</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="1">
-<pre><code>51090942171709440000</code></pre>
-</div>
-</div>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">ノート</span>同じコードが型ごとに違う ＝ 多重ディスパッチ
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<ul>
-<li><strong>Int は静かに溢れ，Float は溢れず近似，BigInt は正確</strong>．<code>myfactorial</code> は1つしか書いていないのに， 型に応じて <code>*</code> の中身が自動で選ばれる（<strong>多重ディスパッチ</strong>）からである．</li>
-<li>初期値を <code>1</code> でなく <strong><code>one(n)</code></strong> にするのが技巧．型に合った「1」になり，<code>myfactorial(0.0)</code> も整数 <code>1</code> でなく <code>1.0</code> と正しく返る（<code>1:0</code> も <code>1:0.0</code> も空なので，ループは回らず <code>one(n)</code> がそのまま答え）．</li>
-</ul>
-</div>
-</div>
-<section id="sec-myfactorial-gamma" class="level3" data-index="ガンマ関数, 検証, 落とし穴">
-<h3 data-index="ガンマ関数, 検証, 落とし穴" class="anchored" data-anchor-id="sec-myfactorial-gamma">落とし穴：<code>myfactorial(3.2)</code> は何を計算しているか</h3>
-<p><code>myfactorial</code> に <strong>小数</strong> を渡しても，エラーは出ず <strong>それらしい数</strong> が返る．だが正しいだろうか．</p>
-<div id="26" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">myfactorial</span>(<span class="fl">3.2</span>)                <span class="co"># what does the loop actually multiply?</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="1">
-<pre><code>6.0</code></pre>
-</div>
-</div>
-<p><code>for k in 1:3.2</code> は <code>1.0, 2.0, 3.0</code> までしか回らず，<strong>小数部 <code>.2</code> を黙って捨てている</strong>． 本当の <code>3.2!</code> は <strong>ガンマ関数</strong> <span class="math inline">\(\Gamma\)</span> で <span class="math inline">\(n! = \Gamma(n+1)\)</span> と定義される（<code>SpecialFunctions.jl</code>）．照合しよう．</p>
-<div id="28" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">SpecialFunctions</span></span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">gamma</span>(<span class="fl">3.2</span> <span class="op">+</span> <span class="fl">1</span>)                  <span class="co"># the gamma function at 4.2</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="1">
-<pre><code>7.756689535793179</code></pre>
-</div>
-</div>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">警告</span>「実行できた」≠「求めたものが得られた」
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><code>myfactorial</code> は，書いたとおりに <code>1 × 2 × 3</code> を計算して <strong>6.0</strong> を返している． コードが壊れているのではない．<strong><code>3.2!</code> を求めたつもりなら，得られたのは別の値</strong>である． 真の <code>3.2!</code> は約 <strong>7.76</strong> で，得られた <code>6.0</code> とは 1.7 以上も違う．</p>
-<p>エラーは出ないので，<strong>既知の真値（ここではガンマ関数）と照合して初めて気づく</strong>． これが検証の核心である（<a href="./ch10.html">第10回</a>からは，これを L3 として扱う）． <code>myfactorial</code> は <strong>整数向け</strong>，非整数の階乗は <strong>ガンマ関数</strong>，と心得る （整数では一致：<code>gamma(6) == myfactorial(5) == 120</code>）．</p>
-</div>
-</div>
-</section>
-</section>
 <section id="sec-div-rem" class="level2" data-index="商, 剰余, div, rem, mod">
 <h2 data-index="商, 剰余, div, rem, mod" class="anchored" data-anchor-id="sec-div-rem">整数の除算・剰余</h2>
-<p><a href="./ch01.html">第1回</a>で <code>7 / 2</code> が <code>3.5</code>（小数）になることを見た． 整数の世界の <strong>割り算</strong>は，<strong>商と余り</strong>に分けて考える．</p>
+<p><a href="./ch01.html">第1回</a>で <code>7 / 2</code> が <code>3.5</code>（小数）になることを見た． 整数の世界の <strong>割り算</strong>は，<strong>商と余り</strong>に分けて考える． 正の整数 <span class="math inline">\(a\)</span> を正の整数 <span class="math inline">\(b\)</span> で割って，整数の <strong>商</strong> <span class="math inline">\(q\)</span> と <strong>余り</strong> <span class="math inline">\(r\)</span> が得られたとき，</p>
+<p><span class="math display">\[
+a = qb + r, \qquad 0 \le r &lt; b
+\]</span></p>
+<p>が成り立つ．割られる数 <span class="math inline">\(a\)</span> を <strong>被除数</strong>，割る数 <span class="math inline">\(b\)</span> を <strong>除数</strong> という．</p>
 <ul>
-<li><code>div(a, b)</code>：<strong>整商</strong>（小数を切り捨てた商）．<a href="./ch03.html">第3回</a>で使った <code>a ÷ b</code> と同じもの</li>
-<li><code>rem(a, b)</code>：<strong>剰余</strong>（割り算の余り）</li>
+<li><code>div(a, b)</code>：<strong>整商</strong> <span class="math inline">\(q\)</span>（小数を切り捨てた商）．<a href="./ch03.html">第3回</a>で使った <code>a ÷ b</code> と同じもの</li>
+<li><code>rem(a, b)</code>：<strong>剰余</strong> <span class="math inline">\(r\)</span>（割り算の余り）</li>
 <li><code>mod(a, b)</code>：<strong>剰余</strong>（こちらも余り．負の数で <code>rem</code> と違う）</li>
 </ul>
-<div id="30" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">div</span>(<span class="fl">17</span>, <span class="fl">5</span>)                      <span class="co"># 3 (integer quotient: the 3 in 17 = 5*3 + 2)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="16" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">div</span>(<span class="fl">17</span>, <span class="fl">5</span>)                      <span class="co"># the integer quotient of 17 by 5</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="1">
 <pre><code>3</code></pre>
 </div>
 </div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span><code>div</code> は小数にも使えるが，結果も小数
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>div</code> は小数どうしにも使えるが，結果も小数になる（<code>div(7.0, 2.0)</code> は <code>3.0</code>）． 小数を整数にするには，<code>floor(Int64, x)</code>（小さいほうの整数へ）か <code>ceil(Int64, x)</code>（大きいほうの整数へ）を使う． <code>floor(7.5)</code> だけでは <code>7.0</code> と小数のまま．整数がほしいときは <code>Int64</code> を書く． <code>floor</code> と <code>ceil</code> のグラフは，あとの「<a href="#sec-floor-ceil">床関数と天井関数</a>」で描く．</p>
+</div>
+</div>
+<div id="18" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">div</span>(<span class="fl">7.0</span>, <span class="fl">2.0</span>), <span class="fu">floor</span>(<span class="fl">7.5</span>), <span class="fu">floor</span>(<span class="dt">Int64</span>, <span class="fl">7.5</span>), <span class="fu">ceil</span>(<span class="dt">Int64</span>, <span class="fl">7.5</span>)   <span class="co"># which are integers?</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>(3.0, 7.0, 7, 8)</code></pre>
+</div>
+</div>
 <p>正の数どうしなら，<code>rem</code> と <code>mod</code> は同じ結果になる．</p>
-<div id="32" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rem</span>(<span class="fl">17</span>, <span class="fl">5</span>), <span class="fu">mod</span>(<span class="fl">17</span>, <span class="fl">5</span>)          <span class="co"># same or different?</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="20" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rem</span>(<span class="fl">17</span>, <span class="fl">5</span>), <span class="fu">mod</span>(<span class="fl">17</span>, <span class="fl">5</span>)          <span class="co"># same or different?</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="1">
 <pre><code>(2, 2)</code></pre>
 </div>
@@ -590,8 +500,8 @@ window.Quarto = {
 <p><code>rem(-7, 3)</code> と <code>mod(-7, 3)</code> はそれぞれいくつか？ <strong>負の数</strong>を割ると，2つは違う値になる．<strong>実行前に</strong>予想しよう．</p>
 </div>
 </div>
-<div id="34" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rem</span>(<span class="op">-</span><span class="fl">7</span>, <span class="fl">3</span>), <span class="fu">mod</span>(<span class="op">-</span><span class="fl">7</span>, <span class="fl">3</span>)          <span class="co"># now compare the signs</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="22" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rem</span>(<span class="op">-</span><span class="fl">7</span>, <span class="fl">3</span>), <span class="fu">mod</span>(<span class="op">-</span><span class="fl">7</span>, <span class="fl">3</span>)          <span class="co"># now compare the signs</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="1">
 <pre><code>(-1, 2)</code></pre>
 </div>
@@ -609,14 +519,14 @@ window.Quarto = {
 <p>負の数では <code>rem</code> と <code>mod</code> で <strong>符号の基準が違う</strong>．</p>
 <ul>
 <li><code>rem(-7, 3)</code> は <strong>割られる数 <code>-7</code> の符号</strong>に合わせて <code>-1</code>．</li>
-<li><code>mod(-7, 3)</code> は <strong>割る数 <code>3</code> の符号</strong>に合わせて <code>2</code>（つねに <code>0</code> 以上）．</li>
+<li><code>mod(-7, 3)</code> は <strong>割る数 <code>3</code> の符号</strong>に合わせて <code>2</code>（割る数が正なら <code>0</code> 以上）．</li>
 </ul>
 <p>「余りはひとつ」と思い込むと間違える．<strong>どちらの符号がほしいか</strong>で使い分ける．</p>
 </div>
 </div>
 <p>整数どうしでも <code>/</code> を使うと，<strong>商と余り</strong>ではなく <strong>実数の割り算</strong>になり， 結果は <strong>小数（浮動小数点数）</strong> になる．<strong>型が変わる</strong>ことに注意する．</p>
-<div id="36" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fl">17</span> <span class="op">/</span> <span class="fl">5</span>                          <span class="co"># 3.4 (real division; a float, not an integer)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="24" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fl">17</span> <span class="op">/</span> <span class="fl">5</span>                          <span class="co"># 3.4 (real division; a float, not an integer)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="1">
 <pre><code>3.4</code></pre>
 </div>
@@ -634,6 +544,147 @@ window.Quarto = {
 <p><code>div(17, 5)</code> は <code>3</code>（<code>Int</code>）で，<code>17 / 5</code> は <code>3.4</code>（<code>Float64</code>）． <strong>整数の割り算がほしいなら <code>div</code>，小数がほしいなら <code>/</code></strong>．用途で使い分ける．</p>
 </div>
 </div>
+</section>
+<section id="sec-tally" class="level2" data-index="数える, 分類, 要素代入>足しこみ">
+<h2 data-index="数える, 分類, 要素代入>足しこみ" class="anchored" data-anchor-id="sec-tally">余りで分類して数える</h2>
+<p><code>rem</code> を使うと，整数を <strong>余りで分類</strong> できる． まず，1 から 20 までのうち <strong>3 で割り切れる数</strong> がいくつあるかを数える． <a href="./ch03.html">第3回</a>の足しこみ <code>s += x</code> と同じ形で，足すものを <code>1</code> にすれば <strong>個数</strong> になる．</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>予測しよう（L1）
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>次のセルで，最後の <code>c</code> はいくつになるか．<strong>実行する前に</strong>手で数えよう．</p>
+</div>
+</div>
+<div id="26" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> <span class="fl">0</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">20</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="fu">rem</span>(k, <span class="fl">3</span>) <span class="op">==</span> <span class="fl">0</span>    <span class="co"># divisible by 3</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>        c <span class="op">+=</span> <span class="fl">1</span>           <span class="co"># same as c = c + 1</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>c</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>6</code></pre>
+</div>
+</div>
+<p>では，余りが <code>0</code>，<code>1</code>，<code>2</code> の数を <strong>3 種類とも</strong> 数えるにはどうするか． 変数を 3 つ用意して <code>if</code> で分けることもできるが，種類が増えるたびに変数と分岐が増える． そこで，<strong>数える箱を配列にまとめ</strong>，余り <code>r</code> を <strong>添字</strong> にして箱を選ぶ． ただし，余りは <code>0</code> から始まり，添字は <code>1</code> から始まる．そのため <strong><code>r + 1</code> 番目</strong> の箱に足す．</p>
+<p><code>counts[r + 1] += 1</code> は <code>counts[r + 1] = counts[r + 1] + 1</code> と同じで， <a href="./ch08.html">第8回</a>の <strong>要素代入</strong> に足しこみを組み合わせたものである．</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>予測しよう（L1）
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>次のセルで，<code>counts</code> はどうなるか．余りが <code>0</code>，<code>1</code>，<code>2</code> の数をそれぞれ <strong>手で数えて</strong> から実行しよう．</p>
+</div>
+</div>
+<div id="28" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> <span class="fu">zeros</span>(<span class="dt">Int</span>, <span class="fl">3</span>)    <span class="co"># boxes for remainder 0, 1, 2</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">20</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> <span class="fu">rem</span>(k, <span class="fl">3</span>)         <span class="co"># remainder: 0, 1, or 2</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    counts[r <span class="op">+</span> <span class="fl">1</span>] <span class="op">+=</span> <span class="fl">1</span>    <span class="co"># the box for r is at index r + 1</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>counts</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>3-element Vector{Int64}:
+ 6
+ 7
+ 7</code></pre>
+</div>
+</div>
+<p><code>counts[1]</code> が上の <code>c</code> と一致し，3 つの箱の合計が <code>20</code> になれば，数え方は正しい（L2）．</p>
+<div id="30" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>counts[<span class="fl">1</span>] <span class="op">==</span> c, counts[<span class="fl">1</span>] <span class="op">+</span> counts[<span class="fl">2</span>] <span class="op">+</span> counts[<span class="fl">3</span>] <span class="op">==</span> <span class="fl">20</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>(true, true)</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>添字はどこから始まるか
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Julia の配列の添字は <strong>1 から</strong> 始まる（1-based）． Python や C では <strong>0 から</strong> 始まる（0-based）ので，余り <code>r</code> をそのまま添字に使える． どちらにも理由があり，Julia は数学の数列 <span class="math inline">\(a_1, a_2, \ldots\)</span> に合わせている． 言語を替えたときは，最初にここを確かめよう．</p>
+<p>添字は <strong>整数</strong> でなければならない． <code>2.0</code> のように値が整数でも，小数（<code>Float64</code>）を添字にするとエラーになる． <code>n / 2</code> を添字や範囲の端に使うとき，<code>n</code> が整数で切り捨ててよいなら <code>div(n, 2)</code> が正しい．</p>
+</div>
+</div>
+<p>配列に小数の添字を与えて，確かめよう．</p>
+<div id="32" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> [<span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">30</span>]</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="pp">@errmsg</span> v[<span class="fl">2.0</span>]                  <span class="co"># a float index (its value is an integer)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>ArgumentError: invalid index: 2.0 of type Float64</code></pre>
+</div>
+</div>
+<div id="34" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>v[<span class="fu">div</span>(<span class="fl">4</span>, <span class="fl">2</span>)]                    <span class="co"># an integer index works</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>20</code></pre>
+</div>
+</div>
+</section>
+<section id="sec-square-mod" class="level2" data-index="平方数, 剰余>平方数">
+<h2 data-index="平方数, 剰余>平方数" class="anchored" data-anchor-id="sec-square-mod">平方数を余りで分類する</h2>
+<p><code>k</code> を 3 で割った余りは，<code>0</code>，<code>1</code>，<code>2</code> にほぼ均等に分かれた． では，<strong><code>k</code> の平方</strong> <code>k^2</code> を 3 で割った余りはどう分かれるか． 上のセルの <code>rem(k, 3)</code> を <code>rem(k^2, 3)</code> に変えるだけで数えられる．</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>予測しよう（L1）
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>k^2</code> を 3 で割った余りで 1 から 20 までを分類すると，<code>counts_sq</code> はどうなるか． <code>1^2, 2^2, 3^2, \ldots</code> をいくつか手で計算して，見当をつけてから実行しよう．</p>
+</div>
+</div>
+<div id="36" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>counts_sq <span class="op">=</span> <span class="fu">zeros</span>(<span class="dt">Int</span>, <span class="fl">3</span>)    <span class="co"># boxes for remainder 0, 1, 2</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">20</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> <span class="fu">rem</span>(k<span class="op">^</span><span class="fl">2</span>, <span class="fl">3</span>)          <span class="co"># remainder of the square</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>    counts_sq[r <span class="op">+</span> <span class="fl">1</span>] <span class="op">+=</span> <span class="fl">1</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>counts_sq</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>3-element Vector{Int64}:
+  6
+ 14
+  0</code></pre>
+</div>
+</div>
+<p>図にすると，箱ごとの個数がひと目でわかる． 横軸には <strong>余り</strong> <code>0:2</code> を取る（添字 <code>1:3</code> ではない）． 余りも個数も整数なので，<code>xticks=0:2</code> と <code>yticks=0:2:14</code> で目盛りも整数にする．</p>
+<div id="38" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">scatter</span>(<span class="fl">0</span><span class="op">:</span><span class="fl">2</span>, counts_sq,</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>        ms<span class="op">=</span><span class="fl">8</span>,               <span class="co"># marker size</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>        msw<span class="op">=</span><span class="fl">0</span>,              <span class="co"># no outline</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>        xticks<span class="op">=</span><span class="fl">0</span><span class="op">:</span><span class="fl">2</span>, yticks<span class="op">=</span><span class="fl">0</span><span class="op">:</span><span class="fl">2</span><span class="op">:</span><span class="fl">14</span>,   <span class="co"># integer ticks</span></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>        tickfontsize<span class="op">=</span><span class="fl">12</span>)    <span class="co"># tick label size</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<img src="data:image/png;base64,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+3K2QroIerbGHBy/+c1vxo8fP2zYsPnz5+fl5bV++KysgQMHlpSUxLsMAGC/EuczHIsWLTrvvPOOOuqoZ555xj9oAIBmsQXHCy+8MGbMmH79+r3wwgsHH3xwXNMCAAeAtt5SWbRoUVVVVRRFDQ0NlZWVjz/+eBRFJSUlxx57bBRFS5cuHT16dBRF3/ve91588cXmvTp16nTaaafFv2oAIK20NTh+9KMfvfHGG01/fuedd84777woii644IKm4CgvL9+2bVsURVOmTNl5r8GDBy9fvjzO9QIAaaitwTF37tza2tpdBjt37tz0h3POOWfYsGGf3is/P39vFgcAHBjaGhwDBgxo4W+7du3atWvXONYDAByAQn3TKABAM8EBAAQnOACA4AQHABCc4AAAghMcAEBwggMACE5wAADBCQ4AIDjBAQAEJzgAgOAEBwAQnOAAAIITHABAcIIDAAhOcAAAwQkOACA4wQEABCc4AIDgBAcAEJzgAACCExwAQHCCAwAITnAAAMEJDgAgOMEBAAQnOACA4AQHABCc4AAAghMcAEBwggMACE5wAADBCQ4AIDjBAQAEJzgAgOAEBwAQnOAAAIITHABAcIIDAAhOcAAAwQkOACA4wQEABCc4AIDgstq+6fbt299+++2GhoYBAwbk5+d/eoPNmzcvWrRoy5YtRxxxxIgRIzIzM+NbJwCQxtoUHL/85S/vu+++ioqKhoaGKIqWL18+ePDgXbaZP3/+RRdd9Mknn2RlZTU0NAwZMmTBggU9evSIf8kAQLpp0y2V8vLyvLy8srKyESNGfOYGa9eunTBhQq9evd555526urp58+a99dZbEydOjHOlAEDaalNwPPDAA6+99trMmTOPPvroz9zgjjvuqK2tveuuu4444ohEIjF27NiysrLFixe/8sorsa4WAEhL8Tw0+txzz3Xt2vWkk05qHhk3blwURQsWLIhlfgAgrcUQHLW1te+9996RRx6581OigwYNiqKooqJi7+cHANLdbnxK5fNs2rQpmUwWFxfvPNipU6esrKyPP/645X0bGhpWrly5cePGppfFxcWHHXbY3i8JANivxBAc9fX1URTl5eXtPJhIJHJzc+vq6lret6qqatq0adnZ2U0vhw0bdvvtt7floFu3bt2jxQL7mrMV0sUen615eXnNb+WfJ4bg6NChQxRFmzdv3nlwx44dNTU1BQUFLe9bXFz87LPPlpSU7MFxCwsL92AvYN9ztkK6CHe2xvAMR5cuXTp06PDRRx/tPPi3v/0tiqLS0tK9nx8ASHcxBEcikRg6dOjy5csrKyubB3/3u99FUXTMMcfs/fwAQLqL52OxF1xwQUNDw/3339/0srGx8T//8z/z8vLOOeecWOYHANJam57hmD9//owZM6IoWr16dRRFl156adPDGfPnz2/6UZXvfOc7s2fPvvLKK99///3+/fs/+eSTr7766k033dS9e/eQiwcA0sPuPTTat2/fvn37fno8Ozt74cKFV1999ZNPPvnxxx/37dv33nvvnTx5ckyLBADSWyKVSrXj4UtLS5csWbIHn1Kprq723DukBWcrpIugZ2s8z3AAALRAcAAAwQkOACA4wQEABCc4AIDgBAcAEJzgAACCExwAQHCCAwAITnAAAMEJDgAgOMEBAAQnOACA4AQHABCc4AAAghMcAEBwggMACE5wAADBCQ4AIDjBAQAEJzgAgOAEBwAQnOAAAIITHABAcIIDAAhOcAAAwQkOACA4wQEABCc4AIDgBAcAEJzgAACCExwAQHCCAwAITnAAAMEJDgAgOMEBAAQnOACA4AQHABCc4AAAghMcAEBwggMACE5wAADBCQ4AIDjBAQAElxXXRBs3brz99tvLy8s3btzYq1evM888s6ysLCcnJ675AYD0Fc8Vjnfeead///7Tp08vKio6+eSTN2/efNlll5100kl1dXWxzA8ApLV4rnDccsstlZWVjz766Pjx45tGLr300lmzZj3xxBPnn39+LIcAANJXPFc43n///UQiMWbMmOaRsWPHRlG0du3aWOYHANJaPMExYMCAVCq1Zs2a5pHVq1dHUXTkkUfGMj8AkNbiuaUybdq055577txzz/23f/u3Xr16lZeXX3fddWefffY//dM/xTI/AJDWEqlUKpaJ/vSnP51zzjlvv/1208tvfOMbDz30UKdOnVreq6io6IQTTjjooIOaXg4ePPiHP/xhWw63devWgoKCvVkwsG84WyFd7PHZmpOTk5XVyiWMeK5wvPzyy6NGjfrKV77y+OOP9+zZc8WKFT/96U+PPfbYl19+uXv37i3smJ+fP2rUqC5dujS97NGjR25ubluOWFdX18YtgfblbIV0scdna0ZG609oxHOFY+DAgevXr1+zZs3BBx/cNPLyyy+PGDHi8ssvv/POO1vYsbS0dMmSJSUlJbt7xOrq6sLCwj1cLrAPOVshXQQ9W2N4aLS2traiomLIkCHNtRFF0UknnZSTk1NeXr738wMA6S6G4MjJycnOzl6/fv3Ogx999FFdXV2HDh32fn4AIN3FEByZmZlnnnnmqlWrbrzxxsbGxiiKqqqqpkyZEkXRqFGj9n5+ACDdxfMMx1/+8pd//Md/XLVqVefOnbt377527dra2tpzzjnnkUceyc7ObmFHz3DAAc/ZCuki6Nkaz6dUevXqtWLFiueee66iomLjxo0lJSXDhg078cQTY5kcAEh3sf1abE5OzujRo0ePHh3XhADAASOerzYHAGiB4AAAghMcAEBwggMACE5wAADBCQ4AIDjBAQAEJzgAgOAEBwAQnOAAAIITHABAcIIDAAhOcAAAwQkOACA4wQEABCc4AIDgBAcAEJzgAACCExwAQHCCAwAITnAAAMEJDgAgOMEBAAQnOACA4AQHABCc4AAAghMcAEBwggMACE5wAADBCQ4AIDjBAQAEJzgAgOAEBwAQnOAAAIITHABAcIIDAAhOcAAAwQkOACA4wQEABCc4AIDgBAcAEJzgAACCExwAQHBZ8U63Y8eOlStXbtu27Utf+lLv3r3jnTyKoj9vTT32Xqp8Y+rj2pzuHRqP75Y4t3dG9/zYjwMAxCm24EgmkzfddNNtt91WVVXVNHL44YevWbMmrvnrk9GVSxtnVCTrk00DGVGUnPtudOXSxquGZF41JCMR15EAgLjFFhyXXXbZ3XffPW7cuG9/+9udO3d+7733FixYENfk9clo1MKGRR+mPv1X2xqia8obV21JPTAiU3MAwP4pkUp9xrv47nrxxRdPPfXUyZMn33vvvbu1Y2lp6ZIlS0pKSlre7If/t/F/r0y2vM304zL/11EeSYH9TnV1dWFhYXuvAmhd0LM1nnfou+66Kzs7++c//3kss+3ig62pGRWt1EYURdf/sbGqLsTxAYC9FcMtlVQq9dJLL/Xt2zc7O/v2229/6623ioqKzj777JNPPnnvJ4+i6LH3UnWt90a0pS565oPkBUe4yAEA+50Y3p4rKyu3bNmSn58/aNCgG264oaKi4v777x85cuT3v//9VvdNpVJVVVWb/0dtbe2nt1n2cVtv+rR9SwBgX4rhCkdNTU0UReXl5aeffvoTTzxRUFBQXV09duzYu++++7TTThszZkwL+27cuHH48OEZGf/dPcOHD587d+4u21TWZrcxjP5W07B162ckC9COampqEgmPdEMa2OOzNS8vLyurlaKIITjy8//7ezDuvPPOgoKCKIoKCwvvuOOOgQMHzp07t+Xg6NatW6sPjR7SoTGK2nBPJYp6FGQVFOS2eeHAvpBKpZr+zwDs54KerTHcUikuLs7Pz8/Nze3bt2/z4IABA7Kzs9euXbv385/Qra21dWJ3/4oCgP1RDMGRmZk5ZMiQurq67du3Nw/W1NTU19d36NBh7+c/t3dGQXbrmx16UHR6T0+MAsD+KJ536AkTJqRSqSeeeKJ5pOnPw4cP3/vJu+ZF1341s9XNbhuWmR/zF7UDAPGI5y26rKxs1qxZU6ZM2bBhw9FHH11eXn799dcfeuihl112WSzz/2hQxqotqftXf+6THFcNyfCBWADYb8UTHHl5ec8///yUKVN+8pOfNDY2ZmRkjBgx4p577unWrVss8yeiaPbXM4/ukrhuWeOmHX/3Vz0OStx2bMb5h6sNANh/xfPV5s2qqqo++uij4uLizp07t2X7Nn61ebPq+ujZvyT/a2Nq49b6QwuzTzgkcfqXMvJav98CtBtfbQ7pIujZGvNTD0VFRUVFRfHOubPC7Gh874zxvaPq6m2FhXnhDgQAxMidCAAgOMEBAAQnOACA4AQHABCc4AAAghMcAEBwggMACE5wAADBCQ4AIDjBAQAEJzgAgOAEBwAQnOAAAIITHABAcIIDAAhOcAAAwQkOACA4wQEABCc4AIDgBAcAEJzgAACCExwAQHCCAwAITnAAAMEJDgAgOMEBAAQnOACA4AQHABCc4AAAghMcAEBwggMACE5wAADBCQ4AIDjBAQAEJzgAgOAEBwAQnOAAAIITHABAcIIDAAhOcAAAwQkOACA4wQEABCc4AIDgsmKfceXKlc8++2xWVta//uu/xj45AJCOYg6OHTt2TJw4saKiIi8vT3AAAE1ivqXys5/9bMuWLUceeWS80wIAaS3O4FixYsWtt9561113dezYMcZpAYB0F1twNDQ0TJo0acyYMWPGjIlrTgDgwBDbMxw33XTTmjVrnn766bgmBAAOGPEEx1tvvXXjjTfOmDGjZ8+eu7VjTU3NzJkzi4qKml727t173Lhxbdmxvr6+vr5+txcK7HPOVkgXe3y2ZmZmZmS0cs8khuBIJpOXXHLJscceO2nSpN3dN5VKbdmyJZlMNr385JNPmv/c6kHbuCXQvpytkC72+GxttTaiWIJjxowZr7/++ooVKxKJxO7uW1BQcPXVV5eUlOzujnV1dbm5ubu7F7DvOVshXQQ9W2MIjuXLl9fW1vbt23eX8UQiMXjw4OXLl+/9IQCAtBZDcJx77rn9+vXbeeTuu+9ev379z3/+827duu39/ABAukukUqnYJz3hhBNef/312traVrcsLS1dsmTJHtxSqa6uLiws3KPVAfuUsxXSRdCz1Y+3AQDBxf/jbVEUXXjhhSNHjgwxMwCQjoIEx9SpU0NMCwCkKbdUAIDgBAcAEJzgAACCExwAQHCCAwAITnAAAMEJDgAgOMEBAAQnOACA4AQHABCc4AAAghMcAEBwggMACE5wAADBCQ4AIDjBAQAEJzgAgOAEBwAQnOAAAIITHABAcIIDAAhOcAAAwQkOACA4wQEABCc4AIDgBAcAEJzgAACCExwAQHCCAwAITnAAAMEJDgAgOMEBAAQnOACA4AQHABCc4AAAghMcAEBwggMACE5wAADBCQ4AIDjBAQAEJzgAgOAEBwAQnOAAAIKLOTgaGhq2bNkS75wAQLqLJzj++te/XnvttUcddVR+fv7BBx9cVFR09tlnv/nmm7FMDgCku6xYZvnDH/5www03nHLKKd/85jd79OixbNmyOXPmvPLKK8uWLevdu3cshwAA0lc8wTFo0KCKior+/fs3jwwdOnTKlCl33HHHjBkzYjkEAJC+4rml0qdPn51rI4qi8ePHR1G0evXqWOYHANJaqE+prFu3Loqinj17BpofAEgjQYIjlUr9+Mc/zszMnDp1aoj5AYD0Es8zHLu4+eabf/vb3/7oRz8aOnRoy1tu3Lhx+PDhmZmZTS+POeaY2bNnt+UQW7du3dtVAvuEsxXSxR6frXl5ednZ2S1vk0ilUns2++e57777LrnkktGjRz/++ONZWa0ETa9evebOndujR4+ml8XFxUVFRW05SnV1dWFh4d6uFQjP2QrpIujZGvMVjjlz5kyePPmMM8547LHHWq2NKIoyMjJKSkpKSkriXQYAsF+J8xmOxx9//JJLLhk5cuS8efNycnJinBkASGuxBce8efPOP//844477qmnnsrPz49rWgDgABDPLZXFixdPnDgxNzd37NixjzzySPN4cXHxuHHjYjkEAJC+4gmOioqK+vr6+vr6H/zgBzuPDx48WHAAAPEEx8UXXzxhwoRPjzd/3hUA+CKLJzhyc3Nzc3NjmQoAOPCE+mpzAIBmggMACE5wAADBCQ4AIDjBAQAEJzgAgOAEBwAQnOAAAIITHABAcIIDAAhOcAAAwQkOACA4wQEABCc4AIDgBAcAEJzgAACCExwAQHCCAwAITnAAAMEJDgAgOMEBAAQnOACA4AQHABCc4AAAghMcAEBwggMACE5wAADBCQ4AIDjBAQAEJzgAgOAEBwAQnOAAAIITHABAcIIDAAhOcAAAwQkOACA4wQEABCc4AIDgBAcAEJzgAACCExwAQHCCAwAITnAAAMFlxTjX+++//8wzz1RWVvbp02f06NEdOnSIcXIAIHZ1yej+1cnH3k2u2JSqqsvrflDD17snJvfLOPnQRLwHii04fvWrX1166aWpVKpr164ffvjhl7/85YULF/bp0yeu+QGAeL21JfXN5xvfrko1j3xYk5r7bmruu8nxvTNmfz2zQ3zXJeK5pfLmm2+WlZUNGTJk3bp169atW7JkycaNG8ePH59MJmOZHwCI1ztVqeG/adi5Nnb22HvJUQsb6uN7G48nOH7xi1/U19ffeeedXbt2jaJo+PDhU6dOff3111988cVY5gcAYpSKoom/b9y0o6VtXvpr6qYVsRVHPMGxaNGiHj16DBs2rHlkzJgxURQtXLgwlvkBgBj95s/JZR9/9rWNnd32RuPW+niOGENw1NTUfPDBB1/5ylcSif//gEn//v2jKFq1atXezw8AxOvJ91uvjSiKttZHiz6M5yJHDE+DbN68OZVKdenSZefBoqKi7OzsysrKlvfdsWPHM88807zvYYcdNnTo0LYcNJlMekAE0oKzFfZDqz7n0Y1Pe3NzakxJK6dwRkbr1y9iCI6GhoYoirKzs3ceTCQS2dnZ9fWtXIipra2dP3/+QQcd1PSyX79+AwYMaMtBa2trMzMz92i9wD7lbIX90La6nChq0wdfq7fXbdvW2PI2eXl5WVmtFEUMwVFQUBBF0ebNm3ce3L59+7Zt2zp27Njyvp06dbr33ntLSkp296CpVKrpuMB+ztkK+6GSwoaVW9p0kaP3wbkFBTE8gBHDFMXFxR07dvzrX/+68+D69eujKDrssMP2fn4AIF6n9mxrAJzWM55vAIshOBKJxHHHHffGG29s2LChefD555+Pouj444/f+/kBgHh9u09G59zWNzu7JKN34X4THFEUfetb30omkzNnzmx6uWPHjnvuuaewsHDs2LGxzA8AxOjg3Oj2Y1t5uKpzbnTHcbH95lo831k6YcKEBx544IYbbnj77bf79+//9NNPr1ixYtasWcXFxbHMDwDE67t9MzZuj36ytDH5Wc9ydMmLfn1a1uEdY/tFlXjKJTMzc/78+f/+7//+9ttvz549u7i4+Omnny4rK4tlcgAghB8Pyvj9N7JOOOTvqiI3M/p2n4zl38w68ZA4f78tkUq19ZO4IZSWli5ZsmR3P6XS0NDwve99b/bs2YFWBcRl27ZtP/jBD+655572XgjQkj9vTf3hg+pf/Z9f/3DyRcd1SxRmt77L7ort3sy+tH379scee6y9VwG0rqqq6umnn27vVQCtKC1IfC1rw3sP/+y0nkFqI0rT4AAA0ovgAACCExwAQHipdlVYWNje/wEAgL1yxRVXtPqO386fUgEAvgjcUgEAghMcAEBwggMACE5wAADBCQ4AIDjBAQAEJzgAgOCy2nsBu+13v/vdQw89tH79+tLS0osvvvjYY49t7xUBn6GysrK8vPyPf/xjVVXV2LFjhw0b1t4rAj5DQ0PDSy+9tHDhwnfffTczM/OII46YMGHC4MGDYz9Qmn3x16233jpt2rTevXt/9atffe211zZs2HDfffd961vfau91AX9n5syZ//zP/9z8ctasWWVlZe24HuDzTJw48dFHH83Nze3Xr19mZubKlSuTyeSMGTOmTJkS74HS6ZbKm2++edVVV51yyilvvvnmE088sWrVqoEDB06dOnXDhg3tvTTg75SUlFx11VXz5s2bPn16e68FaEm/fv0eeOCBTz75ZPny5cuWLVu+fHlxcfG//Mu/rFu3Lt4DpVNw/Md//EdjY+M111yTm5sbRVFBQcG0adNqamoefPDB9l4a8HfOPvvsG264YezYsT169GjvtQAtue666y666KKcnJymlwMGDLj88svr6uoWL14c74HSKTgWL15cWFg4fPjw5pEzzzwzIyPj5ZdfbsdVAcCBpKCgIIqirKyYn/JMp+BYs2ZNz549d/5PUFRU1KlTpzVr1rTjqgDggFFfXz9nzpyCgoIRI0bEO3PafEolmUxWV1cXFxfvMt65c+ctW7a0y5IA4ABzzTXXvP7667/4xS+6desW78xpc4UjkUhEUZRMJncZT6VSTX8FAOyNWbNm3XbbbePGjbvssstinzydgqNjx46bNm3aZXzTpk2dOnVqlyUBwAFjzpw5U6dOPeOMMx555JGMjPjzIG2CI4qiPn36fPjhh3V1dc0jmzdvrqqqOuKII9pxVQCQ7h599NFJkyaNHDly3jHWfX4AAAFBSURBVLx5zZ9YiVc6BceIESO2bt268wd1FixYkEwmR44c2Y6rAoC09uSTT1500UXHHXfcU089lZ+fH+go6RQckydPzsrKuv7662tra6Mo2rJlyy233FJYWHjhhRe299IAIC39+te/njBhwjHHHPPcc881fSA2kDT7avO77rrriiuu6N69+6BBg8rLy6uqqh566KHzzjuvvdcF/J3y8vJjjjnm0+MvvPDCKaecsu/XA3yer3/960uWLPn0+M033zxt2rQYD5RmwRFF0Wuvvfbwww9v2LChpKTkO9/5zsCBA9t7RcCuNmzYMGfOnE+PT5gwobS0dN+vB/g8Dz/88Gd+i/mIESPi/XnU9AsOACDtpNMzHABAmhIcAEBwggMACE5wAADBCQ4AIDjBAQAEJzgAgOAEBwAQnOAAAIITHABAcP8PiMxF2MpH2owAAAAASUVORK5CYII=">
+</div>
+</div>
+<p>余り <code>2</code> の箱は <strong>空</strong> である． 20 までたまたまそうなったのではなく，どこまで数えても <code>2</code> は現れない． <code>k</code> は <code>3m</code>，<code>3m+1</code>，<code>3m-1</code>（<code>m</code> は整数）のどれかで書ける．</p>
+<ul>
+<li><span class="math inline">\((3m)^2 = 9m^2\)</span> は 3 で割り切れる（余り <code>0</code>）．</li>
+<li><span class="math inline">\((3m \pm 1)^2 = 9m^2 \pm 6m + 1\)</span> は 3 で割ると余り <code>1</code>．</li>
+</ul>
+<p>実行して見つけた法則を，式で <strong>なぜそうなるか</strong> 説明できれば，結果の裏付けになる（L3）．</p>
 </section>
 <section id="sec-euclid" class="level2" data-index="ユークリッド互除法, 最大公約数, gcd, 剰余">
 <h2 data-index="ユークリッド互除法, 最大公約数, gcd, 剰余" class="anchored" data-anchor-id="sec-euclid">ユークリッド互除法（最大公約数）</h2>
@@ -673,13 +724,13 @@ window.Quarto = {
 <p><code>a</code> を <code>b</code> に，<code>b</code> を余りに <strong>同時に</strong> 置き換えたい． <a href="./ch05.html">第5回</a>の <strong>同時代入</strong> を使えば1行で書ける． 右辺が先に計算されるので，<code>rem(a, b)</code> には <strong>置き換える前の</strong> <code>a</code> と <code>b</code> が使われる．</p>
 </div>
 </div>
-<div id="38" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">mygcd</span>(a, b)</span>
-<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> b <span class="op">!=</span> <span class="fl">0</span>              <span class="co"># repeat until the remainder becomes 0</span></span>
-<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>        a, b <span class="op">=</span> b, <span class="fu">rem</span>(a, b)   <span class="co"># update both at once (right-hand side is read first)</span></span>
-<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
-<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a              <span class="co"># when b is 0, a is the greatest common divisor</span></span>
-<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="40" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">mygcd</span>(a<span class="op">::</span><span class="dt">Integer</span>, b<span class="op">::</span><span class="dt">Integer</span>)   <span class="co"># only for integers</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> b <span class="op">!=</span> <span class="fl">0</span>              <span class="co"># repeat until the remainder becomes 0</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>        a, b <span class="op">=</span> b, <span class="fu">rem</span>(a, b)   <span class="co"># update both at once (right-hand side is read first)</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a              <span class="co"># when b is 0, a is the greatest common divisor</span></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="1">
 <pre><code>mygcd (generic function with 1 method)</code></pre>
 </div>
@@ -747,46 +798,118 @@ window.Quarto = {
 <p><code>mygcd(48, 36)</code> はいくつか？ <code>48 = 2^4 × 3</code>，<code>36 = 2^2 × 3^2</code> なので，最大公約数は <strong>手計算で 12</strong> とわかる． <strong>実行前に予想</strong>してから，計算結果が <strong>既知の 12</strong> と一致するか確かめよう（L2検証）．</p>
 </div>
 </div>
-<div id="40" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mygcd</span>(<span class="fl">48</span>, <span class="fl">36</span>)                   <span class="co"># compare with the 12 computed by hand</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="42" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mygcd</span>(<span class="fl">48</span>, <span class="fl">36</span>)                   <span class="co"># compare with the 12 computed by hand</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="1">
 <pre><code>12</code></pre>
 </div>
 </div>
 <p>Julia には標準の <code>gcd</code> 関数もある．自作の <code>mygcd</code> と <strong>同じ結果</strong>になることを確かめれば， 実装が正しいことの <strong>裏付け</strong> がもうひとつ増える（L2）． ただし一致は <strong>証拠</strong> であって証明ではない．いくつかの入力で合っても，全部の入力で合う保証はない．</p>
-<div id="42" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">gcd</span>(<span class="fl">48</span>, <span class="fl">36</span>)                     <span class="co"># does the library agree with mygcd?</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="44" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">gcd</span>(<span class="fl">48</span>, <span class="fl">36</span>)                     <span class="co"># does the library agree with mygcd?</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="1">
 <pre><code>12</code></pre>
 </div>
 </div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>引数の型を指定する（多重ディスパッチの入口）
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>関数定義の仮引数には，<code>::型</code> の形で型を指定できる（<strong>型注釈</strong>）． <code>Integer</code> は，<code>Int64</code> や <code>BigInt</code> など整数の型をまとめた型である． 関数を呼び出すと，実引数が仮引数の型に <strong>当てはまる</strong>（<code>isa</code> が <code>true</code> になる）定義が実行される． 同じ名前の関数の，引数の型ごとの定義を <strong>メソッド</strong> という．</p>
+<p><code>mygcd(::Integer, ::Integer)</code> だけが定義されているとき，<code>mygcd(4.0, 90)</code> には当てはまるメソッドがない． このとき出るのが <code>MethodError</code> で，エラー文の <code>no method matching mygcd(::Float64, ::Int64)</code> は「この型の組合せに当てはまるメソッドがない」という意味である．関数の中身は <strong>実行されない</strong>． 小数を受け付けていたら，<code>NaN</code>（非数．<a href="./ch10.html">第10回</a>で扱う）を渡したとき，<code>NaN != 0</code> はいつも成り立つので <code>while</code> が止まらない．</p>
+<p>型注釈がない仮引数は <code>Any</code> 型とみなされ，あらゆる型の実引数を受け付ける． 呼び出しのたびに，引数の型に当てはまるメソッドを選んで実行するしくみを <strong>多重ディスパッチ</strong> という． 配列の添字が整数しか受け付けないのも，同じしくみによる．添字は Julia の内部の関数 <code>to_index</code> で調べられる．<code>to_index(i::Integer)</code> のほかに型注釈のない <code>to_index(i)</code>（<code>Any</code>）があり，整数でない添字ではこちらが呼ばれて，「無効な添字」と知らせる <code>ArgumentError</code> を出すように定義されている．</p>
+</div>
+</div>
+<div id="46" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fl">48</span> isa <span class="dt">Integer</span>, <span class="fu">big</span>(<span class="fl">48</span>) isa <span class="dt">Integer</span>, <span class="fl">4.0</span> isa <span class="dt">Integer</span>   <span class="co"># which fit ::Integer?</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>(true, true, false)</code></pre>
+</div>
+</div>
+<div id="48" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@errmsg</span> <span class="fu">mygcd</span>(<span class="fl">4.0</span>, <span class="fl">90</span>)          <span class="co"># 4.0 is not an Integer: no method fits, so the body never runs</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<div class="ansi-escaped-output">
+<pre>MethodError: no method matching mygcd(::Float64, ::Int64)
+The function `mygcd` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  mygcd(<span class="ansi-bright-red-fg">::Integer</span>, ::Integer)
+
+</pre>
+</div>
+</div>
+</div>
 </section>
+</section>
+<section id="sec-floor-ceil" class="level2" data-index="床関数, 天井関数, floor, ceil, 型>整数への変換">
+<h2 data-index="床関数, 天井関数, floor, ceil, 型>整数への変換" class="anchored" data-anchor-id="sec-floor-ceil">床関数と天井関数</h2>
+<p><strong>床関数</strong> <code>floor(x)</code> は <span class="math inline">\(x\)</span> 以下の最大の整数，<strong>天井関数</strong> <code>ceil(x)</code> は <span class="math inline">\(x\)</span> 以上の最小の整数を返す． 下の図で，<span class="math inline">\(x\)</span> が整数のときと，そうでないときの値を見比べよう．</p>
+<div id="50" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>xs <span class="op">=</span> <span class="op">-</span><span class="fl">3.4</span><span class="op">:</span><span class="fl">0.2</span><span class="op">:</span><span class="fl">3.4</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="fu">scatter</span>(xs, <span class="fu">ceil</span>.(xs), label<span class="op">=</span><span class="st">"ceil"</span>,</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>        mc<span class="op">=:</span>white,          <span class="co"># marker color (fill)</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>        msc<span class="op">=:</span>darkorange,    <span class="co"># marker stroke color (outline)</span></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>        msw<span class="op">=</span><span class="fl">2</span>,              <span class="co"># marker stroke width</span></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>        ms<span class="op">=</span><span class="fl">7</span>,               <span class="co"># marker size</span></span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>        aspect_ratio<span class="op">=:</span>equal,</span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>        xlims<span class="op">=</span>(<span class="op">-</span><span class="fl">3.5</span>, <span class="fl">3.5</span>), ylims<span class="op">=</span>(<span class="op">-</span><span class="fl">3.5</span>, <span class="fl">3.5</span>),</span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>        xticks<span class="op">=-</span><span class="fl">3</span><span class="op">:</span><span class="fl">3</span>, yticks<span class="op">=-</span><span class="fl">3</span><span class="op">:</span><span class="fl">3</span>,</span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>        tickfontsize<span class="op">=</span><span class="fl">12</span>, legendfontsize<span class="op">=</span><span class="fl">12</span>)</span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a><span class="fu">scatter!</span>(xs, <span class="fu">floor</span>.(xs), label<span class="op">=</span><span class="st">"floor"</span>,   <span class="co"># drawn on top</span></span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a>         mc<span class="op">=:</span>royalblue,     <span class="co"># marker color</span></span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>         msw<span class="op">=</span><span class="fl">0</span>,             <span class="co"># no outline</span></span>
+<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a>         ms<span class="op">=</span><span class="fl">4</span>)              <span class="co"># smaller marker</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<img src="data:image/png;base64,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++yzN72vwWDo27fv119/nZmZWfcLvgYNGjRo0KDrr7darRMmTNi0adOnn3768MMPi9dYrfr169evXz8JG7i14uLiAJw9e7byxoyMjKtPkXjmzZv36quvTpky5ZNPPvHe+aRRo0bNnz8/OTmZgaNh4DwVieLcuXMymcxgMEjdSC3sdvvDDz+8du3aBQsWPPbYY1K306B07txZr9dv3Lix8sb169drtdpu3bpJ1dXt4IMPPpg1a9b999+/ePFirz4Zce7cOXA+rAHx4p9FqicOHTq0adMmh8PhfFhRUTF//vydO3f26dMnODhY2t48c6aNxMTEuXPnzpgxQ+p2GhqNRjNlypTjx48vW7bMueX7779PTk6ePHmy80JNEsOCBQv+8Y9/jB07dvny5d51gffHH39c+QTcwYMHn3/+eYVCMXr0aAm7oltJ6huBkNdz/jrx9fVt06ZNQkKC8y9ltG7dOiMjQ+rWapGWllbT/4vKdzysnw4ePOi2823btknd2jXFxcWdOnWSyWTdu3fv0aOHTCbr0KFDYWGh1H3V7tVXX63+3mo0Gqn7qp3L4qqrrt7vtd7S6XQKhSIiIqJTp07h4eHON7we3tGObhrXcNCfNWbMmA0bNuzevfvChQsOh2P48OEdO3YcPXq0RqORurVaNGrUaN68eW6fqv9/YCwiIsJt87GxsXXfTE0MBsPevXu/+OKLffv2CYLwwAMPTJs2TavVSt1X7fr371/9B9grJgxefPHFsrKy6tvbtWtX983ckH379m3btu3kyZNFRUXdunVr0aLF2LFjIyMjpe6LbhmZUPWiNSIiIqJbjms4iIiISHQMHERERCQ6Bg4iIiISHQMHERERiY6Bg4iIiETHwEFERESiY+AgIiIi0TFwEBERkegYOIiIiEh0DBxEREQkuv8HFEthVTIMMxEAAAAASUVORK5CYII=">
+</div>
+</div>
+<p><code>floor</code> と <code>ceil</code> は，小数を渡すと <strong>小数</strong> を返す（<code>floor(2.4)</code> は <code>2</code> ではなく <code>2.0</code>）． <strong>整数</strong> がほしいときは，<code>floor(Int64, x)</code> のように，最初の引数に整数の型を書く．</p>
+<div id="52" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">floor</span>(<span class="fl">2.4</span>), <span class="fu">floor</span>(<span class="dt">Int64</span>, <span class="fl">2.4</span>), <span class="fu">ceil</span>(<span class="dt">Int64</span>, <span class="fl">2.4</span>)     <span class="co"># which are integers?</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>(2.0, 2, 3)</code></pre>
+</div>
+</div>
+<div id="54" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">typeof</span>(<span class="fu">floor</span>(<span class="fl">2.4</span>)), <span class="fu">typeof</span>(<span class="fu">floor</span>(<span class="dt">Int64</span>, <span class="fl">2.4</span>))       <span class="co"># Float64 or Int64</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>(Float64, Int64)</code></pre>
+</div>
+</div>
+<p>切り捨て・切り上げ・四捨五入を <code>floor</code> と <code>ceil</code> で書く方法は，練習4・5と章末の「<a href="#sec-discuss">みんなで考えよう</a>」で考える．</p>
 </section>
 <section id="sec-summary" class="level2">
 <h2 class="anchored" data-anchor-id="sec-summary">今回のまとめ</h2>
 <ul>
 <li>整数は <strong>有限のビット世界＝2の補数</strong>．<code>Int8</code> は <strong>−128〜127</strong>（<code>typemax</code>・<code>typemin</code>）．</li>
 <li><code>bitstring</code> で並びが見える．<strong>全部1が <code>-1</code></strong>（2の補数）．整数は <strong>1本の輪</strong>になっている．</li>
-<li><strong>オーバーフロー</strong>：<code>Int8(127)+Int8(1)</code> は <code>-128</code>，自作の <code>myfactorial(21)</code> は負． <strong>エラーが出ずに静かに間違う</strong>（有限だから一周する）．</li>
+<li><strong>オーバーフロー</strong>：<code>Int8(127)+Int8(1)</code> は <code>-128</code>，<code>typemax(Int64) + 1</code> は負． <strong>エラーが出ずに静かに間違う</strong>（有限だから一周する）．</li>
 <li>整数の割り算は <strong><code>div</code>（整商）・<code>rem</code>・<code>mod</code></strong>．<strong>負の数で <code>rem</code> と <code>mod</code> は符号が違う</strong>． <code>17 / 5</code> は小数（<strong>型が変わる</strong>）．</li>
 <li><strong>ユークリッド互除法</strong> <code>mygcd</code> は，余りが <code>0</code> になるまで <code>rem</code> を繰り返す． 既知の <code>gcd</code> と <strong>照合</strong>して正しさを確かめる（L2）．</li>
-<li>次回（<a href="./ch10.html">第10回</a>）は <strong>浮動小数点＝丸めでズレる</strong>．整数（有限で溢れる）と対で， <strong>「計算機の数 ≠ 数学の数」</strong> を完成させる．</li>
+<li><strong>床関数</strong> <code>floor</code>・<strong>天井関数</strong> <code>ceil</code>．<span class="math inline">\(10^n\)</span> の位までの切り捨て・切り上げも，<span class="math inline">\(10^n\)</span> で割って1の位に直せば書ける． <code>floor</code> と <code>ceil</code> は小数を渡すと小数を返す．整数がほしいときは <code>floor(Int64, x)</code>，<code>ceil(Int64, x)</code> と書く．</li>
+<li>次回（<a href="./ch10.html">第10回</a>）は <strong>浮動小数点＝丸めでズレる</strong>．整数（有限であふれる）と対で， <strong>「計算機の数 ≠ 数学の数」</strong> を完成させる．</li>
 </ul>
 <!-- doc-links: generated by build-doc-links.py -- do not edit by hand -->
 <section id="この回で使った関数" class="level3">
 <h3 class="anchored" data-anchor-id="この回で使った関数">この回で使った関数</h3>
 <ul>
 <li><a href="https://docs.julialang.org/en/v1/base/numbers/#Core.Int8"><code>Int8</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/numbers.html#Core.Int8">日本語訳</a>）</li>
-<li><a href="https://docs.julialang.org/en/v1/base/numbers/#Base.big"><code>big</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/numbers.html#Base.big">日本語訳</a>）</li>
 <li><a href="https://docs.julialang.org/en/v1/base/numbers/#Base.bitstring"><code>bitstring</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/numbers.html#Base.bitstring">日本語訳</a>）</li>
+<li><a href="https://docs.julialang.org/en/v1/base/math/#Base.ceil"><code>ceil</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/math.html#Base.ceil">日本語訳</a>）</li>
 <li><a href="https://docs.julialang.org/en/v1/base/math/#Base.div"><code>div</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/math.html#Base.div">日本語訳</a>）</li>
+<li><a href="https://docs.julialang.org/en/v1/base/math/#Base.floor"><code>floor</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/math.html#Base.floor">日本語訳</a>）</li>
 <li><a href="https://docs.julialang.org/en/v1/base/math/#Base.gcd"><code>gcd</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/math.html#Base.gcd">日本語訳</a>）</li>
 <li><a href="https://docs.julialang.org/en/v1/base/math/#Base.mod"><code>mod</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/math.html#Base.mod">日本語訳</a>）</li>
-<li><a href="https://docs.julialang.org/en/v1/base/numbers/#Base.one"><code>one</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/numbers.html#Base.one">日本語訳</a>）</li>
 <li><a href="https://docs.julialang.org/en/v1/base/math/#Base.rem"><code>rem</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/math.html#Base.rem">日本語訳</a>）</li>
 <li><a href="https://docs.julialang.org/en/v1/base/base/#Base.typemax"><code>typemax</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/base.html#Base.typemax">日本語訳</a>）</li>
 <li><a href="https://docs.julialang.org/en/v1/base/base/#Base.typemin"><code>typemin</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/base.html#Base.typemin">日本語訳</a>）</li>
-<li><code>gamma</code> … <a href="https://specialfunctions.juliamath.org/stable/functions_list/#SpecialFunctions.gamma">SpecialFunctions.jl のドキュメント</a>（日本語訳なし）</li>
 </ul>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -798,10 +921,16 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
+<p>関数にする問いは，いきなり関数で書けそうなら，関数を書いてもよい．</p>
 <ol type="1">
 <li><code>Int8(-128) - Int8(1)</code> を予測してから確かめよ（最小値の下は？ 輪を思い出そう）．</li>
 <li><code>rem(7, -3)</code> と <code>mod(7, -3)</code> を予測せよ（今度は <strong>割る数</strong>が負）．<code>rem</code> と <code>mod</code> の符号の基準を確かめよ．</li>
 <li><code>mygcd(1071, 462)</code> を，まず手で求め（求め方は一つではない），関数の結果と照合せよ．</li>
+<li>正の数 <code>x</code> を <span class="math inline">\(10^n\)</span> の位までの数に <strong>切り捨て</strong>・<strong>切り上げ</strong> する関数を，<code>floor</code>・<code>ceil</code> で書け．<code>x = 1234.5678</code> で <code>n = 2</code>（百の位まで）と <code>n = 0</code>（1の位まで）について確かめ，<code>n = -2</code>（小数第2位まで）の結果も観察せよ．</li>
+<li><strong>四捨五入</strong> は，丸める位のすぐ下の位の数字が 0〜4 なら切り捨て，5〜9 なら切り上げる丸め方である（1の位までなら <code>2.4</code> は <code>2</code>，<code>2.5</code> は <code>3</code>）．正の数 <code>x</code> を1の位まで四捨五入する式を，<code>floor</code> または <code>ceil</code> だけを使って書け（<code>round</code> 関数は使わない）．それを <strong>関数</strong> にし，<code>2.4</code>，<code>2.5</code>，<code>2.6</code> で確かめよ．</li>
+<li><code>div(-7, 3)</code> を予測してから確かめよ．<code>div(a, b) * b + rem(a, b) == a</code> が，負の数でも成り立つことを確かめよ（<code>div</code> はどちらの向きに丸めているか）．</li>
+<li><code>x</code> の <strong>小数部分</strong> を，<code>floor</code> だけを使って取り出せ．それを <strong>関数</strong> にし，<code>2.75</code>，<code>-2.75</code>，<code>1.1</code> で確かめよ．</li>
+<li><code>mygcd(-48, 36)</code> を予測してから実行し，<code>gcd(-48, 36)</code> と照合せよ．一致しなければ，本文の「<code>rem(a, b)</code> は <code>b</code> より小さい 0 以上の整数」がどんな条件で成り立つかを考え，<code>mygcd</code> を直せ． さらに，<code>while b != 0</code> を <code>while b &gt; 0</code> に変えた関数を作り，負の数を含むいろいろな <code>a</code>，<code>b</code> で <strong>数値実験</strong> して，<code>gcd</code> と答えが変わる入力を探せ． また，<code>rem</code> を <code>mod</code> に変えると，負の数でも <code>gcd</code> と同じ値になるか．数値実験で確かめよ．</li>
 </ol>
 </div>
 </div>
@@ -819,15 +948,19 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>近くの人と話し合う．</p>
+<p>自分で考える．近くの人と話し合う．</p>
 </div>
 </div>
-<p>平面上の点の並びが与えられたとき，それが <strong>n角形</strong> になっているかを判定したい． 座標の並びは，これまでと同じく最後に始点を繰り返して閉じているとする．</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>xs <span class="op">=</span> [<span class="fl">0</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">2</span>, <span class="fl">0</span>, <span class="fl">0</span>]</span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>ys <span class="op">=</span> [<span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">0</span>]</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>四捨五入を，<strong><code>floor</code> または <code>ceil</code> だけ</strong> を使って書きたい（<code>round</code> 関数は使わない）．</p>
+<p>練習5で，正の数を1の位まで四捨五入する方法を考えた．では，次の場合はどうか． いきなり関数で書けそうなら，関数を書いてもよい．</p>
 <ol type="1">
-<li>この並びは四角形か，五角形か．</li>
-<li>「n角形である」と言うために，点の並びは何を満たしていなければならないか．条件を挙げよ． 3.（持ち帰り）点を <strong>並べ替えてよい</strong> としたら，どんな点の集まりなら n角形を作れるか． これは <strong><a href="./ch11.html">第11回</a></strong> でもう一度考える．</li>
+<li><strong>負の数</strong> も含めて四捨五入する（絶対値で四捨五入してから，元の符号を付ける．<code>-2.5</code> なら <code>-3</code>）には，どう書けばよいか． それを <strong>関数</strong> にせよ．</li>
+<li>正の数 <code>x</code> を <strong><span class="math inline">\(10^n\)</span> の位までの数に四捨五入</strong> するには，どう書けばよいか． それを <strong>関数</strong> にしたい．どのような <strong>引数</strong> を受け取るようにすればよいか． <code>x = 1.005</code> を小数第2位まで（<code>n = -2</code>）にすると，<code>1.01</code> になるか．</li>
+<li><code>2.5</code> のように，丸めたあとの2つの候補（<code>2</code> と <code>3</code>）から <strong>ちょうど同じ距離</strong> にある数を，どちらへ丸めるか． 工学で数値を丸めるときの決まり（<strong>JIS Z 8401:2019「数値の丸め方」</strong>）を調べよう． ヒント：日本電気計器検定所（JEMIC）のコラム「<a href="https://www.jemic.go.jp/kousei/technicalcolumn-2025.04.html">数値の丸め方について</a>」．
+<ol type="a">
+<li>その丸めを行うプログラムを書くには，どうすればよいか．ヒント：練習7の小数部分を使う．</li>
+<li>さらに，それを <strong>関数</strong> にするには，どうすればよいか．</li>
+</ol></li>
 </ol>
 
 
