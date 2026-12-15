@@ -669,7 +669,7 @@ f'(x) \approx \frac{f(x+h) - f(x)}{h}
 </section>
 <section id="sec-naninf" class="level2" data-index="NaN, Inf, 浮動小数点数>特殊値">
 <h2 data-index="NaN, Inf, 浮動小数点数>特殊値" class="anchored" data-anchor-id="sec-naninf">NaN と Inf：数でない結果</h2>
-<p>浮動小数点数には，ふつうの数のほかに特別な値がある． <code>Inf</code>（無限大，Infinity），<code>-Inf</code>，<code>NaN</code>（数でない，Not a Number）である． 筆算では 0 による除算は定義されないが，Julia の <code>/</code> は <strong>エラーを出さず</strong>，これらの値を返す．</p>
+<p>浮動小数点数には，有限の数のほかに特別な値がある． <code>Inf</code>（無限大，Infinity），<code>-Inf</code>，<code>NaN</code>（数でない，Not a Number）である． 筆算では 0 による除算は定義されないが，Julia の <code>/</code> は <strong>エラーを出さず</strong>，これらの値を返す．</p>
 <div id="44" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fl">1</span> <span class="op">/</span> <span class="fl">0</span>, <span class="op">-</span><span class="fl">1</span> <span class="op">/</span> <span class="fl">0</span>, <span class="fl">0</span> <span class="op">/</span> <span class="fl">0</span>       <span class="co"># division by zero with /</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="1">
@@ -710,7 +710,7 @@ f'(x) \approx \frac{f(x+h) - f(x)}{h}
 <pre><code>false</code></pre>
 </div>
 </div>
-<p><code>NaN</code> は「数でない」ので，<strong>自分自身とすら等しくない</strong>よう定められている． そのため <code>x == x</code> が <code>false</code> になったら，その <code>x</code> は <code>NaN</code> だと分かる． <code>NaN</code> かどうかを正しく調べるには専用の関数 <code>isnan</code> を使う． ほかに，<code>Inf</code> か <code>-Inf</code> かを調べる <code>isinf</code>，ふつうの数（<code>NaN</code> でも <code>±Inf</code> でもない）かを調べる <code>isfinite</code> がある．</p>
+<p><code>NaN</code> は「数でない」ので，<strong>自分自身とすら等しくない</strong>よう定められている． そのため <code>x == x</code> が <code>false</code> になったら，その <code>x</code> は <code>NaN</code> だと分かる． <code>NaN</code> かどうかを正しく調べるには専用の関数 <code>isnan</code> を使う． ほかに，<code>Inf</code> か <code>-Inf</code> かを調べる <code>isinf</code>，有限の数（<code>NaN</code> でも <code>±Inf</code> でもない）かを調べる <code>isfinite</code> がある．</p>
 <div id="52" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> x <span class="kw">in</span> [<span class="fl">0.0</span>, <span class="fl">1.0</span>, <span class="cn">Inf</span>, <span class="op">-</span><span class="cn">Inf</span>, <span class="cn">NaN</span>]</span>
 <span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">println</span>(x, <span class="st">"  isfinite: "</span>, <span class="fu">isfinite</span>(x), <span class="st">"  isinf: "</span>, <span class="fu">isinf</span>(x), <span class="st">"  isnan: "</span>, <span class="fu">isnan</span>(x))</span>
@@ -895,9 +895,9 @@ y = \frac{x^3+8}{x^3+3x^2-4x-12}
 <p>自分で考える．近くの人と話し合う．</p>
 </div>
 </div>
-<p><code>1.0</code>，<code>1e16</code>，<code>-1e16</code> の3つを足す．</p>
+<p><code>1.0</code>，<code>1e16</code>，<code>-1e16</code> の3つを足す．どの2つを先に足すかで，足し方は3通りある．</p>
 <ol type="1">
-<li>足す順番によって結果が変わるのはなぜか．</li>
+<li>3通りすべてを計算して，結果を比べよう．結果が違うなら，それはなぜか．</li>
 <li>大きさがばらばらの数をたくさん足すとき，どんな順番で足せば安全か．いつでも使える決まりはあるか．</li>
 </ol>
 
