@@ -329,7 +329,7 @@ window.Quarto = {
 
 
 <p>今回の核は，<strong>「浮動小数点は有限の有効数字である」</strong>ということに尽きる． コンピュータは小数を，仮数部が <strong>有限のビット</strong>しかない形で記憶する． だから <strong>表せない数は丸められ</strong>，計算の途中で <strong>桁が落ちる</strong>． <a href="./ch09.html">第9回</a>で学んだ「整数＝有限のビットの世界（2の補数）」と対をなす， もう一方の真実（<strong>計算機の数 ≠ 数学の数</strong>）が，ここで姿を現す．</p>
-<p>そして今回から，検証は新しい段階（L3）に入る． <strong>「ちゃんと動くし，もっともらしいのに，答えが微妙に違う」</strong>． この厄介な状況を，<strong>厳密に分かっている値との差</strong>で暴くのが今回の道具立てである．</p>
+<p>そして今回から，検証は新しい段階（L3）に入る．</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -607,7 +607,7 @@ f'(x) \approx \frac{f(x+h) - f(x)}{h}
 </div>
 </div>
 <p><span class="math inline">\(n = 1\)</span> でも，<code>h</code> が小さくなると <code>1</code> の上下に暴れる． <code>1 + h</code> を計算した時点で <code>h</code> の下の桁が丸められ，<code>(1 + h) - 1</code> が <code>h</code> に戻らないからである．</p>
-<p>誤差は <strong>一旦減ってから，ある所を境に増えていく</strong>（<strong>U字</strong>になる）． 前半は近似の打ち切り誤差が減るから改善するが， 後半は分子の桁落ちが効いて，<code>h</code> で割ることで誤差が拡大する． <strong>理論（改善）と実測（途中から悪化）が食い違う</strong>．これが L3 検証の典型例である． 誤差が最も小さくなる <code>h</code> は約 <code>1e-8</code> で，これは <code>sqrt(eps())</code>（約 <code>1.5e-8</code>）に近い．</p>
+<p>誤差は <strong>一旦減ってから，ある所を境に増えていく</strong>（<strong>U字</strong>になる）． 前半は近似の打ち切り誤差が減るから改善するが， 後半は分子の桁落ちが効いて，<code>h</code> で割ることで誤差が拡大する． <strong>理論（改善）と実測（途中から悪化）が食い違う</strong>． 誤差が最も小さくなる <code>h</code> は約 <code>1e-8</code> で，これは <code>sqrt(eps())</code>（約 <code>1.5e-8</code>）に近い．</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -654,7 +654,7 @@ f'(x) \approx \frac{f(x+h) - f(x)}{h}
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>小数の比較は <code>==</code> ではなく <code>≈</code>（<code>isapprox</code>）</strong>． これが今回いちばん持ち帰ってほしい実務上の習慣である． <a href="./ch06.html">第6回</a>で <code>0.1 + 0.2 == 0.3</code> が <code>false</code> になった理由は「有限の有効数字」であり， 正しい比較の仕方が <code>≈</code> だった，というところまで繋がった．</p>
+<p><strong>小数の比較は <code>==</code> ではなく <code>≈</code>（<code>isapprox</code>）</strong>． これが今回いちばん持ち帰ってほしい実務上の習慣である．</p>
 </div>
 </div>
 <p><a href="./ch09.html">第9回</a>の JIS の丸め方（ちょうど中間なら偶数へ）で，「小数部分がちょうど <code>0.5</code> か」を <code>==</code> で調べるのも，同じ理由で危うい． 数学では <code>0.15 / 0.1</code> は <code>1.5</code> で，ちょうど中間である．</p>
@@ -666,6 +666,7 @@ f'(x) \approx \frac{f(x+h) - f(x)}{h}
 </div>
 </div>
 <p>計算機の中では <code>1.4999999999999998</code> になり，<code>==</code> では「中間ではない」と判定される．</p>
+<p>なお，<code>≈</code> は，片方が <code>0</code> のとき（差が <code>0</code> に近いかを調べるとき）には，ぴったり <code>0</code> でない限り <code>false</code> を返す．理由と正しい書き方は<a href="./ch11.html#sec-float">第11回</a>で見る．</p>
 </section>
 <section id="sec-naninf" class="level2" data-index="NaN, Inf, 浮動小数点数>特殊値">
 <h2 data-index="NaN, Inf, 浮動小数点数>特殊値" class="anchored" data-anchor-id="sec-naninf">NaN と Inf：数でない結果</h2>
@@ -827,15 +828,14 @@ y = \frac{x^3+8}{x^3+3x^2-4x-12}
 <ul>
 <li><strong>浮動小数点は有限の有効数字</strong>（<code>Float64</code> は約10進15〜16桁）．表せない数は <strong>丸められる</strong>（<code>0.1</code> がそうだった）．</li>
 <li>浮動小数点数は <strong>仮数 × 2^指数</strong>．<code>1.0</code> の近くの間隔は <code>eps()</code>（約 <code>2.2e-16</code>）で，間隔は数の大きさに比例して広がる．範囲は <code>floatmax()</code> から <code>floatmin()</code> まで．</li>
+<li>10進で書いた小数は正確に入っていないので，<strong>小数の四捨五入はずれることがある</strong>（<code>1.005</code> → <code>1.0</code>）．</li>
 <li><strong>情報落ち</strong>：桁違いの数を足すと小さい方が消える（<code>1e16 + 1 == 1e16</code> が <code>true</code>）．</li>
 <li><strong>桁落ち</strong>：近い数を引くと有効数字が消える（<code>(1e16 + 1) - 1e16</code> が <code>0.0</code>）．</li>
 <li><strong>数値微分の U字</strong>：<code>h</code> を小さくしすぎると桁落ちで悪化．理論と実測の食い違いは <strong>厳密値との差</strong>で暴く（L3）．</li>
 <li>小数の比較は <code>==</code> ではなく <strong><code>≈</code>（<code>isapprox</code>）</strong>．<a href="./ch06.html">第6回</a>の <code>0.1 + 0.2 == 0.3</code> はこれで説明がつく．</li>
 <li><code>/</code> で 0 で割ると <code>Inf</code>，<code>-Inf</code>，<code>NaN</code> が返る（整数の <code>div</code> はエラー）．判定は <code>isfinite</code>，<code>isinf</code>，<code>isnan</code>．</li>
-<li><strong><code>NaN</code> は自分自身とも等しくない</strong>（<code>NaN == NaN</code> は <code>false</code>，判定は <code>isnan</code>）．<code>Inf - Inf</code> は <code>NaN</code>．</li>
-<li>10進で書いた小数は正確に入っていないので，<strong>小数の四捨五入はずれることがある</strong>（<code>1.005</code> → <code>1.0</code>）．</li>
-<li><code>NaN != 0</code> はいつも <code>true</code>．<code>while</code> の条件に <code>NaN</code> が入ると止まらない．</li>
-<li>整数（<a href="./ch09.html">第9回</a>）も小数（第10回）も <strong>有限のビットの世界</strong>．<strong>計算機の数 ≠ 数学の数</strong>．</li>
+<li><strong><code>NaN</code> は自分自身とも等しくない</strong>（<code>NaN == NaN</code> は <code>false</code>，判定は <code>isnan</code>）．<code>Inf - Inf</code> は <code>NaN</code>．<code>NaN != 0</code> はいつも <code>true</code> なので，<code>while</code> の条件に <code>NaN</code> が入ると止まらない．</li>
+<li>整数（<a href="./ch09.html">第9回</a>）も小数（今回）も <strong>有限のビットの世界</strong>．<strong>計算機の数 ≠ 数学の数</strong>．</li>
 </ul>
 <!-- doc-links: generated by build-doc-links.py -- do not edit by hand -->
 <section id="この回で使った関数" class="level3">
