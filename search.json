@@ -1313,76 +1313,6 @@
     ]
   },
   {
-    "objectID": "ch11.html",
-    "href": "ch11.html",
-    "title": "第11回：復習",
-    "section": "",
-    "text": "今回は 予備・復習回 である．新しいことは学ばない． 第1〜10回で出会った 衝撃的な「落とし穴の例」 をいくつか選び， AIに頼らず，自分のことばで「なぜそうなるか」を説明できるか を確かめる．\n各節は次の形で進める．",
-    "crumbs": [
-      "第11回：復習"
-    ]
-  },
-  {
-    "objectID": "ch11.html#sec-float",
-    "href": "ch11.html#sec-float",
-    "title": "第11回：復習",
-    "section": "落とし穴の例1：0.1 + 0.2 と 0.3 を == で比べる",
-    "text": "落とし穴の例1：0.1 + 0.2 と 0.3 を == で比べる\n\n\n\n\n\n\n重要予測 → 実行 → なぜ？（第6回）\n\n\n\n0.1 + 0.2 == 0.3 は true か false か？　まず予測しよう．\n\n\n\n0.1 + 0.2 == 0.3\n\nfalse\n\n\n\n0.1 + 0.2          # look at the last digits\n\n0.30000000000000004\n\n\n\n\n\n\n\n\n警告落とし穴：足し算が「ぴったり」にならない\n\n\n\n0.1 + 0.2 は 0.3 ではなく 0.30000000000000004 になる． だから == は false を返す．\n\n\n\n\n\n\n\n\nノートなぜ？（→ 第6回）\n\n\n\nコンピュータは数を 2進法・有限の有効数字 で持つ． 0.1 や 0.2 は2進法では 割り切れない無限小数 なので，途中で打ち切った近似値が入る． 近似どうしを足すと，0.3 の近似値とはわずかにずれる． だから小数の比較に == は使わない． 第10回で学んだとおり，≈（isapprox） を使うか， 差の大きさ abs(a - b) が十分小さいかを調べる．",
-    "crumbs": [
-      "第11回：復習"
-    ]
-  },
-  {
-    "objectID": "ch11.html#sec-overflow",
-    "href": "ch11.html#sec-overflow",
-    "title": "第11回：復習",
-    "section": "落とし穴の例2：Int8 の最大値に 1 を足す",
-    "text": "落とし穴の例2：Int8 の最大値に 1 を足す\n\n\n\n\n\n\n重要予測 → 実行 → なぜ？（第9回）\n\n\n\nInt8（8ビット整数）で 127 + 1 はいくつになるか．\n\n\n\nInt8(127) + Int8(1)     # what does the sum become?\n\n-128\n\n\nbitstring でビットの並びを見ると，仕組みが見える．\n\nbitstring(Int8(127))    # 01111111\n\n\"01111111\"\n\n\n\nbitstring(Int8(-128))   # 10000000\n\n\"10000000\"\n\n\n\n\n\n\n\n\n警告落とし穴：最大値の次が最小値\n\n\n\nInt8 は \\(-128\\) 〜 \\(127\\) しか表せない．127 に 1 を足すと 一周して -128 に戻る．\n\n\n\n\n\n\n\n\nノートなぜ？（→ 第9回）\n\n\n\nInt8 は 8ビットしかない有限の入れ物で，値は 2の補数 で表す． 127 = 01111111 に 1 を足すと 10000000 になり，これは2の補数では -128． 桁あふれ（オーバーフロー）が エラーにならず，黙って一周する のが怖いところ． 大きな整数を扱うときは，このことを忘れない（第9回の myfactorial(21) が負になるのも同じ理由）．",
-    "crumbs": [
-      "第11回：復習"
-    ]
-  },
-  {
-    "objectID": "ch11.html#sec-alias",
-    "href": "ch11.html#sec-alias",
-    "title": "第11回：復習",
-    "section": "落とし穴の例3：b = a のあとに a を書き換える",
-    "text": "落とし穴の例3：b = a のあとに a を書き換える\n\n\n\n\n\n\n重要予測 → 実行 → なぜ？（第8回）\n\n\n\na = [1, 2, 3] としてから b = a とし，そのあと a[1] = 99 とすると，b はどうなるか？ b は [1, 2, 3] のまま？　それとも変わる？\n\n\n\na = [1, 2, 3]\nb = a            # just a second name tag on the same array\na[1] = 99        # overwrite the 1st element of a\nb                # what is b now?\n\n3-element Vector{Int64}:\n 99\n  2\n  3\n\n\n\n\n\n\n\n\n警告落とし穴：触っていない b が変わる\n\n\n\nb には何もしていないのに b も [99, 2, 3] になる．これを aliasing（別名） という．\n\n\n\n\n\n\n\n\nノートなぜ？（→ 第1回・第8回）\n\n\n\nb = a は「コピーを作る」のではなく，同じ配列に2枚目の名札を貼るだけ（札モデル）． だから a 経由で中身を書き換えると，同じものを指す b 経由でも変わって見える． 中身を独立させたいときは b = copy(a) とする． スカラー（第1回の r = q）では差が見えなかったが，配列では効いてくる．",
-    "crumbs": [
-      "第11回：復習"
-    ]
-  },
-  {
-    "objectID": "ch11.html#sec-cancel",
-    "href": "ch11.html#sec-cancel",
-    "title": "第11回：復習",
-    "section": "落とし穴の例4：(1e16 + 1) - 1e16 を計算する",
-    "text": "落とし穴の例4：(1e16 + 1) - 1e16 を計算する\n\n\n\n\n\n\n重要予測 → 実行 → なぜ？（第10回）\n\n\n\n(1e16 + 1) - 1e16 はいくつか？　数学なら当然 1 のはずだが…．\n\n\n\n(1e16 + 1) - 1e16       # math says 1.0; what does Julia say?\n\n0.0\n\n\n\n1e16 + 1                # and what is this?\n\n1.0e16\n\n\n\n\n\n\n\n\n警告落とし穴：足したはずの 1 が消える\n\n\n\n1e16 + 1 の時点で 1 が反映されず，差を取ると 0.0 になる．\n\n\n\n\n\n\n\n\nノートなぜ？（→ 第10回）\n\n\n\n理由は，第10回の練習2で，「情報落ち」「桁落ち」を区別して自分の言葉で説明する．",
-    "crumbs": [
-      "第11回：復習"
-    ]
-  },
-  {
-    "objectID": "ch11.html#sec-summary",
-    "href": "ch11.html#sec-summary",
-    "title": "第11回：復習",
-    "section": "今回のまとめ",
-    "text": "今回のまとめ\n\n0.1 + 0.2 == 0.3 が false：小数は 2進・有限の有効数字 の近似．小数の == は使わない（第6回）．\nInt8(127) + Int8(1) が -128：有限ビット・2の補数 で一周する（オーバーフロー，第9回）．\nb = a で b も変わる：コピーではなく同じ配列の別名（aliasing・札モデル，第1回・第8回）．copy で防ぐ．\n(1e16 + 1) - 1e16 が 0：理由は第10回の練習2で考える．\n4例の原因は別々だが，どれも 有限の入れ物で数を扱う という同じ根から来ている．\n\n\n\nこの回で使った関数\n\n@show（日本語訳）\nInt8（日本語訳）\nabs（日本語訳）\nbitstring（日本語訳）\ncopy（日本語訳）\n\n\n\n\n\n\n\nヒント練習\n\n\n\n\n上の4例について，それぞれ「なぜそうなるか」を 一文 で，AIを使わずに書け．\n0.1 + 0.2 が 0.3 と「ほぼ等しい」ことを，== を使わずに確かめよ． 第10回の ≈ を使う書き方と，差の大きさ abs(...) を調べる書き方の両方で試せ．\n例3で b = a を b = copy(a) に変えると，a[1] = 99 のあと b はどうなるか予測して確かめよ．",
-    "crumbs": [
-      "第11回：復習"
-    ]
-  },
-  {
-    "objectID": "ch11.html#sec-discuss",
-    "href": "ch11.html#sec-discuss",
-    "title": "第11回：復習",
-    "section": "みんなで考えよう",
-    "text": "みんなで考えよう\n\n\n\n\n\n\nノート答えは配りません\n\n\n\n自分で考える．近くの人と話し合う．\n\n\n今回の4つの落とし穴（0.1 + 0.2 == 0.3，Int8(127) + Int8(1)，b = a の aliasing，(1e16 + 1) - 1e16）について考える．\n\nそれぞれについて，同じ原因 で起きる別の例を自分で作れ．\n作った例を相手に見せ，実行する前に結果を予測してもらえ．\n\n第9回の持ち帰りの問いも，ここで考える．\n\n点を 並べ替えてよい としたら，どんな点の集まりなら n角形を作れるか． 条件を考え，簡単な例（4点，5点）で確かめよ．",
-    "crumbs": [
-      "第11回：復習"
-    ]
-  },
-  {
     "objectID": "ch13.html",
     "href": "ch13.html",
     "title": "第13回：関数の作り込み",
@@ -1663,6 +1593,86 @@
     "text": "素数の位置を図にする\nsieve(n) が返す Bool 配列は，plot でそのまま図にできる（true は 1，false は 0 として描かれる）．\n\n\n\n\n\n\n重要予測しよう（L1）\n\n\n\nplot(1:30, sieve(30)) はどんな図になるか．その図から，どこが素数かをひと目で読み取れるだろうか．\n\n\n\nplot(1:30, sieve(30))      # line plot of the Bool array\n\n\n\n\nplot は隣どうしの点を線で結ぶ． そのため 0 と 1 のあいだを上下する線になり，どこが素数かが読みにくい． しかも，整数 k と k+1 のあいだの値には意味がないので，線で結ぶ理由もない． このようなデータは 点だけ を打つ（このような図を 散布図 という）．それには scatter を使う．\n\nscatter(1:30, sieve(30))   # points only\n\n\n\n\nscatter(xs, ys) は plot(xs, ys, seriestype=:scatter) と同じ図を描く． 重ね描きには，plot! と同じように scatter! を使う．\n\n\n\n\n\n\nノートひとかたまりで書く：スライスにまとめて代入する\n\n\n\nスライス（第2回）に .= と書くと，その範囲の要素をまとめて書き換える． . が付くのは，右辺の1つの値を範囲の全要素へ配るためである（ブロードキャストと同じ考え方）．\na[2:4] .= 0                 # set the 2nd to 4th elements to 0 (in place)\nこれは 要素代入 の仲間で，配列の 中身 が変わる． a = …（再代入＝名札の貼り替え）とは別物である．\n内ループも，これを使えば 1行のまるごと代入 に書ける（結果は同じ）．\nis_prime[2i:i:n] .= false   # set positions of multiples of i to false at once\n「1つずつループで落とす」か「まとめて代入する」か．処理の流れ で考えるか 配列をひとかたまり（エンティティ） として考えるか，2つの見方を行き来できるようにしておこう．",
     "crumbs": [
       "第8回：配列の生成・要素代入とふるい"
+    ]
+  },
+  {
+    "objectID": "ch11.html",
+    "href": "ch11.html",
+    "title": "第11回：落とし穴を自分の言葉で説明する",
+    "section": "",
+    "text": "今回は 予備・復習回 である．新しく学ぶのは，型注釈と多重ディスパッチ（例3の後），引数の既定値（例4の後），関数から2個の数値を返す書き方（例5の後）だけである． 第1〜10回で出会った落とし穴を，新しい例で見直す．\n各節は次の形で進める．",
+    "crumbs": [
+      "第11回：落とし穴を自分の言葉で説明する"
+    ]
+  },
+  {
+    "objectID": "ch11.html#sec-float",
+    "href": "ch11.html#sec-float",
+    "title": "第11回：落とし穴を自分の言葉で説明する",
+    "section": "落とし穴の例4：差が 0 に近いかを ≈ で調べる",
+    "text": "落とし穴の例4：差が 0 に近いかを ≈ で調べる\n第6回と第10回で，0.1 + 0.2 == 0.3 は false になり，小数の比較には ≈（isapprox）を使うと学んだ． では，差 (0.1 + 0.2) - 0.3 が 0 に近いかを ≈ で調べるとどうなるか．\n\n\n\n\n\n\n重要予測 → 実行 → なぜ？（第10回）\n\n\n\nd = (0.1 + 0.2) - 0.3 のとき，d ≈ 0.0 は true か false か？　まず予測しよう．\n\n\n\nd = (0.1 + 0.2) - 0.3\nd, d ≈ 0.0                     # is the difference \"close to zero\"?\n\n(5.551115123125783e-17, false)\n\n\n\n0.1 + 0.2 ≈ 0.3                # but this one is true\n\ntrue\n\n\nもっと小さい数ではどうか．予測してから実行しよう．\n\nfor x in [1e-3, 1e-10, 1e-20, 1e-300, 0.0]\n    println(x, \"  \", isapprox(x, 0.0))    # is x \"approximately 0\"?\nend\n\n0.001  false\n1.0e-10  false\n1.0e-20  false\n1.0e-300  false\n0.0  true\n\n\n\n\n\n\n\n\n警告落とし穴：≈ は片方が 0 のときに既定のままでは使えない\n\n\n\n0.1 + 0.2 ≈ 0.3 は true なのに，差 d は 0 とほぼ等しいと判定されない．\n\n\n\n\n\n\n\n\nノートなぜ？：isapprox の判定の式\n\n\n\nisapprox(a, b) は，次の式が成り立つとき true を返す．\n\\[\n|a - b| \\le \\max\\bigl(\\text{atol},\\ \\text{rtol} \\times \\max(|a|, |b|)\\bigr)\n\\]\n\natol（絶対許容誤差）：差そのものの許容範囲．既定は 0．\nrtol（相対許容誤差）：2つの数の大きさに対する割合．atol を指定しないときの既定は約 1.5e-8． atol を指定すると，rtol の既定は 0 になり，差 |a - b| が atol 以下かだけで判定する．\n\n既定では atol が 0 なので，判定は「差が，2つの数の大きいほうの約 1.5e-8 倍以下か」だけになる（相対的な近さ）． 片方が 0 だと右辺は rtol × |d| になり，差 |d| より必ず小さい．だから，ぴったり等しくない限り false になる．\n\n\n\n\n\n\n\n\nヒント処方箋：片方が 0 のときは，差の大きさで判定する\n\n\n\n次のどちらかで書く（ε は許容誤差．たとえば 1e-10）．\n\nabs(a - b) &lt; ε：差の大きさを直接調べる．どの言語でも使える．\nisapprox(a, b; atol=ε)：isapprox に絶対許容誤差を指定する（名前付きの引数は plot(…, label=\"…\") と同じ書き方）．\n\nisapprox が atol の既定値を 0 にしているのは，「0 に近い」の基準が扱う数の大きさ（単位）によって変わり，自動では決められないからである．\n\n\n\nisapprox(d, 0.0; atol=1e-10)   # give an absolute tolerance\n\ntrue\n\n\n\nabs(d - 0.0) &lt; 1e-10           # compare the size of the difference\n\ntrue\n\n\n\n引数の既定値\nisapprox の atol は，指定しなければ 0 が使われる． このように，引数を省略したときに使われる値を 既定値 という． 自分で定義する関数でも，仮引数に = で値を書いておくと，既定値を与えられる．\n\npower(x, n=2) = x^n    # n has the default value 2\n\npower (generic function with 2 methods)\n\n\n呼ぶときに n を省略すると既定値 2 が使われ，n を渡すとその値が使われる．\n\npower(3)       # n omitted: n = 2 is used\n\n9\n\n\n\npower(3, 3)    # n given: n = 3 is used\n\n27\n\n\n既定値を与えた仮引数は，後ろにまとめて置く（省略できるのは後ろの引数だけ）．\n許容誤差の既定値には，第10回の計算機イプシロン eps()（約 2.2e-16）の平方根 sqrt(eps())（約 1.5e-8，有効数字16桁の半分の8桁）を使う．\nこの sqrt(eps()) を既定値にして，「x がほぼ 0 か」を判定する関数 isnearzero を作る． 許容誤差の仮引数の名前は，isapprox にそろえて atol とする．\n\nisnearzero(x, atol=sqrt(eps())) = abs(x) &lt; atol    # atol has the default value sqrt(eps())\n\nisnearzero (generic function with 2 methods)\n\n\n\n\n\n\n\n\n重要予測しよう\n\n\n\nd = (0.1 + 0.2) - 0.3（約 5.6e-17）について，isnearzero(d) と isnearzero(d, 1e-20) は，それぞれ true か false か？\n\n\n\nisnearzero(d), isnearzero(d, 1e-20)    # atol omitted, and atol given\n\n(true, false)\n\n\n既定値に式を書いた場合，その式は 関数を定義したときではなく，呼ぶとき に評価される． isnearzero(d) のように atol を省略して呼ぶたびに sqrt(eps()) が計算され，atol を渡したときは計算されない．\natol は位置で渡す（2番目の引数）． isapprox(d, 0.0; atol=1e-10) のように名前を付けて渡すことは，この isnearzero ではできない．\n\n@errmsg isnearzero(d, atol=1e-20)    # atol is a positional argument, not a named one\n\n\nMethodError: no method matching isnearzero(::Float64; atol::Float64)\nThis method may not support any kwargs.\n\nClosest candidates are:\n  isnearzero(::Any, ::Any) got unsupported keyword argument \"atol\"\n  isnearzero(::Any) got unsupported keyword argument \"atol\"",
+    "crumbs": [
+      "第11回：落とし穴を自分の言葉で説明する"
+    ]
+  },
+  {
+    "objectID": "ch11.html#sec-overflow",
+    "href": "ch11.html#sec-overflow",
+    "title": "第11回：落とし穴を自分の言葉で説明する",
+    "section": "落とし穴の例1：Int8 の最小値の絶対値を求める",
+    "text": "落とし穴の例1：Int8 の最小値の絶対値を求める\n\n\n\n\n\n\n重要予測 → 実行 → なぜ？（第9回）\n\n\n\nInt8（8ビット整数）で，abs(Int8(-127)) と abs(Int8(-128)) は，それぞれいくつになるか？\n\n\n\nabs(Int8(-127)), abs(Int8(-128))    # absolute values of two negative numbers\n\n(127, -128)\n\n\nbitstring で -128 のビットの並びを見ると，仕組みが見える．\n\nbitstring(Int8(-128))               # the bit pattern of -128\n\n\"10000000\"\n\n\n\n\n\n\n\n\n警告落とし穴：絶対値なのに負の数\n\n\n\nabs(Int8(-127)) は 127 だが，abs(Int8(-128)) は 128 ではなく -128 のままである． エラーも警告も出ない．\n\n\n\n\n\n\n\n\nノートなぜ？（→ 第9回）\n\n\n\nInt8 は 8ビットしかない有限の入れ物 で，\\(-128\\) 〜 \\(127\\) しか表せない．128 は Int8 にない． 2の補数（第9回）では，-128 は 10000000 で表す． 符号を変えた 128 のビットの並びも同じ 10000000 なので，Int8 としては -128 と読まれる． これも桁あふれ（オーバーフロー，第9回）で，エラーにならず，黙って一周する． 気付かないまま，間違った値で計算を続けることになる．",
+    "crumbs": [
+      "第11回：落とし穴を自分の言葉で説明する"
+    ]
+  },
+  {
+    "objectID": "ch11.html#sec-alias",
+    "href": "ch11.html#sec-alias",
+    "title": "第11回：落とし穴を自分の言葉で説明する",
+    "section": "落とし穴の例2：関数の中で引数の値を変えると……",
+    "text": "落とし穴の例2：関数の中で引数の値を変えると……\n第8回では，b = a のあとに a[1] = 99 とすると，b も [99, 2, 3] に変わることを見た． 同じことが，関数に引数を渡したときにも起きる． 次の3つの関数は，どれも受け取った引数を関数の中で書き換える．\n\nfunction f(x)\n    x = 99            # reassign: put the name tag x on 99\nend\n\nfunction g(v)\n    v[1] = 99         # setindex: overwrite the 1st element of the array\nend\n\nfunction h(v)\n    v = [99, 2, 3]    # reassign: put the name tag v on a new array\nend\n\nh (generic function with 1 method)\n\n\n\n\n\n\n\n\n重要予測 → 実行 → なぜ？（第8回）\n\n\n\na = 1，b = [1, 2, 3]，c = [1, 2, 3] として，f(a)，g(b)，h(c) を呼ぶ． そのあと，a，b，c はそれぞれどうなるか？ 3つとも元のまま？　それとも変わるものがある？\n\n\n\na = 1\nb = [1, 2, 3]\nc = [1, 2, 3]\nf(a)\ng(b)\nh(c)\na, b, c          # which ones have changed?\n\n(1, [99, 2, 3], [1, 2, 3])\n\n\n\n\n\n\n\n\n警告落とし穴：関数の中の書き換えが，呼んだ側に残るものと残らないものがある\n\n\n\na は 1，c は [1, 2, 3] のままだが，b だけは [99, 2, 3] に変わる． g と h はどちらも配列を受け取り，関数の中では v が [99, 2, 3] になるのに，呼んだ側の結果が違う．\n\n\n\n\n\n\n\n\nノートなぜ？（→ 第1回・第7回・第8回）\n\n\n\n関数を呼ぶと，仮引数（x や v）は，呼んだ側の名札（a，b，c）と同じものに貼られる 2枚目の名札 になる（札モデル）． b = a と同じで，コピーは作られない．これを aliasing（別名） という．\n\ng の v[1] = 99 は 要素代入（中身の書き換え）．名札 b と v は同じ配列に貼られているので，b から見ても変わる．\nh の v = [99, 2, 3] は 再代入（名札の貼り替え）．新しい配列 [99, 2, 3] が作られ，名札 v だけがそちらに貼り替わる．c と共有していた元の配列は書き換えられていない．\nf の x = 99 も再代入で，名札 x が 99 に貼り替わるだけ．\n仮引数の x，v は関数の中の 局所変数（第7回）なので，貼り替えは関数の外に漏れない（スコープ）．呼んだ側の名札 a，c は元のものに貼られたまま．呼んだ側で同じ名前を使っていても，関数の中の名札とは別である．\n\n数（f）か配列（h）かではなく，要素代入か再代入か で結果が分かれる． 呼んだ側の配列を変えたくないときは，関数の中で v = copy(v) としてから書き換える．",
+    "crumbs": [
+      "第11回：落とし穴を自分の言葉で説明する"
+    ]
+  },
+  {
+    "objectID": "ch11.html#sec-summary",
+    "href": "ch11.html#sec-summary",
+    "title": "第11回：落とし穴を自分の言葉で説明する",
+    "section": "今回のまとめ",
+    "text": "今回のまとめ\n\nabs(Int8(-128)) が -128：Int8 に 128 はなく，有限ビット・2の補数 で一周する（オーバーフロー，第9回）．\n関数 g(v) の中の v[1] = 99 で，呼んだ側の b も変わる：引数は同じ配列に貼った2枚目の名札（aliasing・札モデル，第1回・第8回）．再代入（f，h）では呼んだ側は変わらない（局所変数とスコープ，第7回）．copy で防ぐ．\nmyfactorial(21) が負，myfactorial(21.0) が近似：引数の型で答えが変わる（オーバーフローと有効数字，多重ディスパッチ，第9回・第10回）．\n(0.1 + 0.2) - 0.3 ≈ 0.0 が false：≈ は大きさに比べた近さを見るので，片方が 0 だと既定のままでは使えない．abs(a - b) &lt; ε で判定する．\n2次方程式の解の公式で，\\(-\\sqrt{d}\\) に対応する解が 25% ずれる：\\(|b|\\) と \\(\\sqrt{d}\\) が近いので，-b - sqrt(d) が 桁落ち になる（第10回）．解と係数の関係 x2 = c / (a * x1) で避けられる．\n例1，3，4，5 は 有限の入れ物で数を扱う ことから来ている．例2は，引数が2枚目の名札になるしくみから来ている．\n新しく学んだこと：型で，実行する定義を選ぶ（多重ディスパッチ，型 Real），引数の既定値（isnearzero(x, atol=sqrt(eps()))），return x1, x2（2個の数値を返す）．\n\n\n\nこの回で使った関数\n\nInt8（日本語訳）\nabs（日本語訳）\nbig（日本語訳）\nbitstring（日本語訳）\ncopy（日本語訳）\neps（日本語訳）\nisapprox（日本語訳）\none（日本語訳）\nprintln（日本語訳）\nsqrt（日本語訳）\n\n\n\n\n\n\n\nヒント練習\n\n\n\n\n上の5例について，それぞれ「なぜそうなるか」を 一文 で，AIを使わずに書け．\n例2の g の中で，v[1] = 99 の前の行に v = copy(v) を入れると，g(b) のあと b はどうなるか予測して確かめよ．\n例4の観察ループの isapprox(x, 0.0) を，本文の isnearzero(x) に置き換えよ． x が 1e-3，1e-10，1e-20，1e-300，0.0 のとき，どれが true になるかを予測してから確かめよ．\n第10回の練習5の islessorapprox(a, b) に，既定値付きの引数 atol と rtol を加えて， islessorapprox(a, b, atol=0.0, rtol=sqrt(eps())) と書き直せ．中では isapprox(a, b; atol=atol, rtol=rtol) を使う． islessorapprox(5.6e-17, 0.0) と islessorapprox(5.6e-17, 0.0, 1e-10) の結果を予測してから確かめよ．",
+    "crumbs": [
+      "第11回：落とし穴を自分の言葉で説明する"
+    ]
+  },
+  {
+    "objectID": "ch11.html#sec-discuss",
+    "href": "ch11.html#sec-discuss",
+    "title": "第11回：落とし穴を自分の言葉で説明する",
+    "section": "みんなで考えよう",
+    "text": "みんなで考えよう\n\n\n\n\n\n\nノート答えは配りません\n\n\n\n自分で考える．近くの人と話し合う．\n\n\n問い1：落とし穴の仲間を作る\n\n上で示した例1から5について，それぞれ 同じ原因 で起きる別の例を自分で作ろう．\n作った例を相手に見せ，実行する前に結果を予測してもらおう．\n\n問い2：2次方程式の実数解を求める関数を，どんな係数でも使えるようにする\n\\(a\\)，\\(b\\)，\\(c\\) を実数として，\\(ax^2 + bx + c = 0\\) の実数解を求めたい． 実数解は，たかだか2個である．\n\n例5の quadroots(a, b, c) は，\\(b &lt; 0\\) を仮定して作った． \\(b &gt; 0\\) の例（たとえば quadroots(1.0, 1e8, 1.0)）で何が返るかを予想してから確かめよ． \\(b &gt; 0\\) でも正確な解を出すように，quadroots を直せ．\\(b = 0\\) のときはどうなるかも考えよ．\n例5の quadroots は，\\(a \\ne 0\\) で実数解がある場合だけを考えて作った． \\(a\\)，\\(b\\)，\\(c\\) が 0 になる場合や，実数解がない場合には，うまくいかないことがある． うまくいかない \\(a\\)，\\(b\\)，\\(c\\) の例を挙げ，何が返るか（どんなエラーになるか）を予想してから確かめよ．\n\\(a\\)，\\(b\\)，\\(c\\) が 0 になる場合も含めて，場合分けを示せ（PAD を描いてもよい）． 返す2個の数値は，次のように決める．\n\nすべての \\(x\\) が解となる場合は，-Inf と Inf を返す．\n実数で表せない解（存在しない解）の位置には，NaN を返す．\n\n上の 3 の場合分けで，同じ名前の関数 quadroots を書き直せ． 0 の判定には本文の isnearzero を使い，判定の基準値 atol を既定値付きの引数として加える． 型注釈は本文と同じく ::Real とし，quadroots(a::Real, b::Real, c::Real, atol::Real=sqrt(eps())) とせよ．\nすべての場合分けについて，適切な \\(a\\)，\\(b\\)，\\(c\\) を与えよ． 返り値を予想してから実行し，正しい返り値が出力されることを確かめよ．",
+    "crumbs": [
+      "第11回：落とし穴を自分の言葉で説明する"
+    ]
+  },
+  {
+    "objectID": "ch11.html#sec-myfactorial",
+    "href": "ch11.html#sec-myfactorial",
+    "title": "第11回：落とし穴を自分の言葉で説明する",
+    "section": "落とし穴の例3：自作の階乗関数 myfactorial",
+    "text": "落とし穴の例3：自作の階乗関数 myfactorial\n階乗 \\(n! = 1 \\cdot 2 \\cdots n\\) を，for と総和（第3回），関数定義（第7回）で自作する． 初期値を 1 でなく one(n)（n と同じ型の「1」）にしておく．\n\nfunction myfactorial(n)\n    p = one(n)                  # \"1\" of the same type as n\n    for k in 1:n\n        p = p * k\n    end\n    return p\nend\nmyfactorial(5)                  # check against 5! = 120 by hand\n\n120\n\n\n\n\n\n\n\n\n重要予測 → 実行 → なぜ？（第9回・第10回）\n\n\n\nmyfactorial(21)，myfactorial(21.0)，myfactorial(big(21)) は，それぞれどうなるか？ 数学ではどれも \\(21! = 51090942171709440000\\) である．\n\n\n\nmyfactorial(21)                 # Int64\n\n-4249290049419214848\n\n\n\nmyfactorial(21.0)               # Float64\n\n5.109094217170944e19\n\n\n\nmyfactorial(big(21))            # BigInt\n\n51090942171709440000\n\n\n\n\n\n\n\n\n警告落とし穴：同じ関数なのに，引数の型で答えが変わる\n\n\n\nInt64 では 負の数，Float64 では 近似値，BigInt では 正確な値 になる．\n\n\n\n\n\n\n\n\nノートなぜ？（→ 第9回・第10回）\n\n\n\n\\(21!\\) は Int64 の最大値（約 \\(9.2 \\times 10^{18}\\)）を超えるので，黙って一周する（例1と同じオーバーフロー，第9回）． Float64 はあふれないが，有効数字が約16桁なので 近似 になる（第10回）． BigInt は桁数に上限がないので 正確． 関数は1つしか書いていないのに，引数の型に合わせて * の実行する定義（メソッド）が選ばれる（多重ディスパッチ，第9回の型注釈と同じしくみ）．\n\n\n小数を渡すとどうなるか．myfactorial(3.2) は エラーにならず 6.0 を返す．\n\nmyfactorial(3.2)                # what does the loop actually multiply?\n\n6.0\n\n\nfor k in 1:3.2 は 1.0, 2.0, 3.0 までしか回らず，小数部 .2 を黙って捨てている（第9回で n / 2 を範囲の端に使うときの注意と同じく，範囲の端が小数）． 書いたとおりに 1 × 2 × 3 を計算しているだけで，3.2 の階乗を求めたつもりなら別の値である． 実行できたことは，期待したものが得られたこととは異なる．myfactorial には整数を渡す．\n\n型で，実行する定義を選ぶ（多重ディスパッチ）\n例3で見た多重ディスパッチを，自分で定義する関数でも使う． 仮引数に型注釈を付けると，受け取る型を決められる（第9回の mygcd(a::Integer, b::Integer)）．\n::Float64 と書くと，整数の 3 は受け取れない． Julia は，仮引数の型に合わせて実引数を自動では変換しない．合う定義がなければ MethodError になる（第9回の mygcd(4.0, 90)）．\n\nhalf(x::Float64) = x / 2\n@errmsg half(3)        # 3 is an Int64: it is not converted to 3.0\n\n\nMethodError: no method matching half(::Int64)\nThe function `half` exists, but no method is defined for this combination of argument types.\n\nClosest candidates are:\n  half(::Float64)\n\n\n\n\n\n整数も小数も受け取るには，型注釈を ::Real にする． Real は，Int64 や Float64 など 実数の型をまとめた型 である（第9回の Integer が整数の型をまとめた型だったのと同じ）．\n\n3 isa Real, 3.0 isa Real, 3.0 isa Integer    # Real includes both Int64 and Float64\n\n(true, true, false)\n\n\n\nhalf(x::Real) = x / 2  # a second definition, for any real number\nhalf(3), half(3.0)\n\n(1.5, 1.5)\n\n\nこれで half には2つの定義がある．half(3.0) では ::Float64 の定義が，half(3) では ::Real の定義が選ばれる． 受け取りたい型が複数あるときは，それらをまとめた型（ここでは Real）を型注釈に書く．\n\n\n\n\n\n\nノート補足：Python との違い\n\n\n\nPython の関数は，引数の型で定義を選ばない． 型ヒント（def half(x: float)）を書いても実行時には調べないので，整数の 3 を渡してもそのまま動く．",
+    "crumbs": [
+      "第11回：落とし穴を自分の言葉で説明する"
+    ]
+  },
+  {
+    "objectID": "ch11.html#sec-quadratic",
+    "href": "ch11.html#sec-quadratic",
+    "title": "第11回：落とし穴を自分の言葉で説明する",
+    "section": "落とし穴の例5：2次方程式の解の公式",
+    "text": "落とし穴の例5：2次方程式の解の公式\n2次方程式 \\(ax^2 + bx + c = 0\\) の解は，解の公式で\n\\[\nx = \\frac{-b \\pm \\sqrt{d}}{2a}, \\qquad d = b^2 - 4ac\n\\]\nと求められる．\\(x^2 - 10^8 x + 1 = 0\\) を解いてみよう． \\(+\\sqrt{d}\\) に対応する解を x1，\\(-\\sqrt{d}\\) に対応する解を x2 とする．x2 は，ほぼ \\(10^{-8}\\) である．\n\n\n\n\n\n\n重要予測 → 実行 → なぜ？（第10回）\n\n\n\n解の公式どおりに計算すると，\\(-\\sqrt{d}\\) に対応する解 x2 は 1e-8 に近い値になるか？\n\n\n\na, b, c = 1.0, -1e8, 1.0\nd = b^2 - 4a*c\nx1 = (-b + sqrt(d)) / (2a)      # root with +sqrt(d)\nx2 = (-b - sqrt(d)) / (2a)      # root with -sqrt(d)\nx1, x2\n\n(1.0e8, 7.450580596923828e-9)\n\n\n求めた x2 を，元の式に代入して確かめる．\n\na*x2^2 + b*x2 + c               # should be 0 if x2 is a root\n\n0.2549419403076172\n\n\n\n\n\n\n\n\n警告落とし穴：正しい公式なのに，解が 25% もずれる\n\n\n\nx2 は 1e-8 ではなく 7.45e-9 になり，代入しても 0 にならない．\n\n\n\n\n\n\n\n\nノートなぜ？（→ 第10回）\n\n\n\n-b と sqrt(d) を並べてみる．\n\n-b, sqrt(d)                     # almost the same size\n\n(1.0e8, 9.999999999999999e7)\n\n\nこの例は \\(b &lt; 0\\)（\\(-b &gt; 0\\)）である． 解の公式どおりに書くと，-b - sqrt(d) は 絶対値が近い2つの数の引き算 になる． 近い数を引くと有効数字が減る（桁落ち，第10回）．\n\\(|b|\\) と \\(\\sqrt{d}\\) が近いとき（\\(b^2\\) に比べて \\(4ac\\) が小さいとき）に，この桁落ちが起きる． \\(-b\\) と \\(\\pm\\sqrt{d}\\) のうち，符号が逆になる組み合わせが引き算になる． この例では，\\(-\\sqrt{d}\\) に対応する解で起きた． \\(b &gt; 0\\) なら，\\(+\\sqrt{d}\\) に対応する解のほうで起きる．\n\n\n\n\n\n\n\n\nヒント処方箋：計算方法の工夫で，有効数字を確保する\n\n\n\n引き算にならないほうの解を，解の公式で先に求める．この例では \\(+\\sqrt{d}\\) に対応する解 x1 で，足し算になるので桁落ちしない． もう一方の解は，解と係数の関係 \\(x_1 x_2 = c/a\\) から x2 = c / (a * x1) と求める． 引き算をしないので，桁落ちが起きない．\n\n\n\nx2v = c / (a * x1)              # from x1 * x2 = c/a\nx2v, a*x2v^2 + b*x2v + c        # the root, and the check by substitution\n\n(1.0e-8, 1.1102230246251565e-16)\n\n\n\n2次方程式の解を求める関数\nこの処方箋を関数 quadroots(a, b, c) にまとめる． ここでは例5の式と同じく，\\(a \\ne 0\\)，実数解がある（\\(d \\ge 0\\)），\\(b &lt; 0\\) の場合だけを考える． \\(b &lt; 0\\) なら \\(-b &gt; 0\\) なので，\\(+\\sqrt{d}\\) に対応する解 x1 は足し算になり，桁落ちしない．\n係数 \\(a\\)，\\(b\\)，\\(c\\) は実数なので，仮引数に型注釈 ::Real を付ける（型で，実行する定義を選ぶ）．\n\nfunction quadroots(a::Real, b::Real, c::Real)\n    d = b^2 - 4a*c\n    x1 = (-b + sqrt(d)) / (2a)    # b &lt; 0: -b and +sqrt(d) are both positive, no cancellation\n    x2 = c / (a * x1)             # from x1 * x2 = c/a\n    return x1, x2\nend\n\nquadroots (generic function with 1 method)\n\n\n関数から2個の数値を返すには，return x1, x2 と書く． 受け取るときは，a, b, c = 1.0, -1e8, 1.0 と同じ形で r1, r2 = quadroots(…) と書く． 第7回の bisect では，2つの数を配列 [a, c] にして返した． return x1, x2 は，2つの数を タプル にして返す書き方である．\n\nr1, r2 = quadroots(1.0, -1e8, 1.0)    # the example above\n\n(1.0e8, 1.0e-8)\n\n\n\nquadroots(1, -3, 2)                   # integers are Real, too: x^2 - 3x + 2 = (x - 1)(x - 2)\n\n(2.0, 1.0)",
+    "crumbs": [
+      "第11回：落とし穴を自分の言葉で説明する"
     ]
   }
 ]

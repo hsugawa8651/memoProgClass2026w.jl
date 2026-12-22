@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>第11回：復習 – プログラミング演習（2026）</title>
+<title>第11回：落とし穴を自分の言葉で説明する – プログラミング演習（2026）</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -149,7 +149,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch11.html">第11回：復習</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch11.html">第11回：落とし穴を自分の言葉で説明する</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
@@ -243,7 +243,7 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./ch11.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">第11回：復習</span></a>
+ <span class="menu-text">第11回：落とし穴を自分の言葉で説明する</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -286,10 +286,20 @@ window.Quarto = {
     <h2 id="toc-title">目次</h2>
    
   <ul>
-  <li><a href="#sec-float" id="toc-sec-float" class="nav-link active" data-scroll-target="#sec-float">落とし穴の例1：<code>0.1 + 0.2</code> と <code>0.3</code> を <code>==</code> で比べる</a></li>
-  <li><a href="#sec-overflow" id="toc-sec-overflow" class="nav-link" data-scroll-target="#sec-overflow">落とし穴の例2：<code>Int8</code> の最大値に <code>1</code> を足す</a></li>
-  <li><a href="#sec-alias" id="toc-sec-alias" class="nav-link" data-scroll-target="#sec-alias">落とし穴の例3：<code>b = a</code> のあとに <code>a</code> を書き換える</a></li>
-  <li><a href="#sec-cancel" id="toc-sec-cancel" class="nav-link" data-scroll-target="#sec-cancel">落とし穴の例4：<code>(1e16 + 1) - 1e16</code> を計算する</a></li>
+  <li><a href="#sec-overflow" id="toc-sec-overflow" class="nav-link active" data-scroll-target="#sec-overflow">落とし穴の例1：<code>Int8</code> の最小値の絶対値を求める</a></li>
+  <li><a href="#sec-alias" id="toc-sec-alias" class="nav-link" data-scroll-target="#sec-alias">落とし穴の例2：関数の中で引数の値を変えると……</a></li>
+  <li><a href="#sec-myfactorial" id="toc-sec-myfactorial" class="nav-link" data-scroll-target="#sec-myfactorial">落とし穴の例3：自作の階乗関数 <code>myfactorial</code></a>
+  <ul class="collapse">
+  <li><a href="#sec-dispatch" id="toc-sec-dispatch" class="nav-link" data-scroll-target="#sec-dispatch">型で，実行する定義を選ぶ（多重ディスパッチ）</a></li>
+  </ul></li>
+  <li><a href="#sec-float" id="toc-sec-float" class="nav-link" data-scroll-target="#sec-float">落とし穴の例4：差が 0 に近いかを <code>≈</code> で調べる</a>
+  <ul class="collapse">
+  <li><a href="#sec-default-arg" id="toc-sec-default-arg" class="nav-link" data-scroll-target="#sec-default-arg">引数の既定値</a></li>
+  </ul></li>
+  <li><a href="#sec-quadratic" id="toc-sec-quadratic" class="nav-link" data-scroll-target="#sec-quadratic">落とし穴の例5：2次方程式の解の公式</a>
+  <ul class="collapse">
+  <li><a href="#sec-quadroots" id="toc-sec-quadroots" class="nav-link" data-scroll-target="#sec-quadroots">2次方程式の解を求める関数</a></li>
+  </ul></li>
   <li><a href="#sec-summary" id="toc-sec-summary" class="nav-link" data-scroll-target="#sec-summary">今回のまとめ</a>
   <ul class="collapse">
   <li><a href="#この回で使った関数" id="toc-この回で使った関数" class="nav-link" data-scroll-target="#この回で使った関数">この回で使った関数</a></li>
@@ -303,7 +313,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">第11回：復習</h1>
+<h1 class="title">第11回：落とし穴を自分の言葉で説明する</h1>
 </div>
 
 
@@ -320,82 +330,28 @@ window.Quarto = {
 </header>
 
 
-<p>今回は <strong>予備・復習回</strong> である．新しいことは学ばない． 第1〜10回で出会った <strong>衝撃的な「落とし穴の例」</strong> をいくつか選び， <strong>AIに頼らず，自分のことばで「なぜそうなるか」を説明できるか</strong> を確かめる．</p>
+<p>今回は <strong>予備・復習回</strong> である．新しく学ぶのは，型注釈と多重ディスパッチ（<a href="#sec-dispatch">例3の後</a>），引数の既定値（<a href="#sec-default-arg">例4の後</a>），関数から2個の数値を返す書き方（<a href="#sec-quadroots">例5の後</a>）だけである． 第1〜10回で出会った落とし穴を，新しい例で見直す．</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">重要</span>この回のねらい（評価との接続）
+<span class="screen-reader-only">重要</span>この回のねらい
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>ここで再掲する例は，どれも「結果が直感に反する」が，理由は <strong>これまで学んだ概念だけ</strong> で説明できる． 口頭試問や小テストでは，<strong>AIなしで</strong> これらを説明してもらう． だから今回は，各例を「<strong>予測 → 実行 → なぜ？</strong>」の順に，自分のことばで言い切る練習をする．</p>
+<p>ここで扱う例は，どれも「結果が直感に反する」が，理由は <strong>これまで学んだ概念と，今回の説明</strong> で言える． 今回は，<strong>AIに頼らず，自分のことばで「なぜそうなるか」を説明できる</strong> ようにする．</p>
 </div>
 </div>
 <p>各節は次の形で進める．</p>
 <ol type="1">
 <li><strong>予測</strong>：実行する前に，結果を <strong>Markdown セルに書く</strong>（提出物に予測が残る）．</li>
-<li><strong>実行</strong>：セルを動かして照合する（予測が外れたら，それが学びの種）．</li>
+<li><strong>実行</strong>：セルを動かして照合する（予測が外れたら，なぜ外れたかを考える）．</li>
 <li><strong>なぜ？</strong>：理由を <strong>一文</strong> で言う．該当回を見直す．</li>
 </ol>
-<section id="sec-float" class="level2" data-index="浮動小数点数, 有効数字">
-<h2 data-index="浮動小数点数, 有効数字" class="anchored" data-anchor-id="sec-float">落とし穴の例1：<code>0.1 + 0.2</code> と <code>0.3</code> を <code>==</code> で比べる</h2>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">重要</span>予測 → 実行 → なぜ？（第6回）
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><code>0.1 + 0.2 == 0.3</code> は <code>true</code> か <code>false</code> か？　まず予測しよう．</p>
-</div>
-</div>
-<div id="4" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">==</span> <span class="fl">0.3</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="1">
-<pre><code>false</code></pre>
-</div>
-</div>
-<div id="6" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span>          <span class="co"># look at the last digits</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="1">
-<pre><code>0.30000000000000004</code></pre>
-</div>
-</div>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">警告</span>落とし穴：足し算が「ぴったり」にならない
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><code>0.1 + 0.2</code> は <code>0.3</code> ではなく <code>0.30000000000000004</code> になる． だから <code>==</code> は <code>false</code> を返す．</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">ノート</span>なぜ？（→ 第6回）
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>コンピュータは数を <strong>2進法・有限の有効数字</strong> で持つ． <code>0.1</code> や <code>0.2</code> は2進法では <strong>割り切れない無限小数</strong> なので，途中で打ち切った近似値が入る． 近似どうしを足すと，<code>0.3</code> の近似値とはわずかにずれる． <strong>だから小数の比較に <code>==</code> は使わない</strong>． <a href="./ch10.html">第10回</a>で学んだとおり，<strong><code>≈</code>（<code>isapprox</code>）</strong> を使うか， 差の大きさ <code>abs(a - b)</code> が十分小さいかを調べる．</p>
-</div>
-</div>
-</section>
-<section id="sec-overflow" class="level2" data-index="オーバーフロー, 2の補数">
-<h2 data-index="オーバーフロー, 2の補数" class="anchored" data-anchor-id="sec-overflow">落とし穴の例2：<code>Int8</code> の最大値に <code>1</code> を足す</h2>
+<section id="sec-overflow" class="level2" data-index="オーバーフロー, 2の補数, abs">
+<h2 data-index="オーバーフロー, 2の補数, abs" class="anchored" data-anchor-id="sec-overflow">落とし穴の例1：<code>Int8</code> の最小値の絶対値を求める</h2>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -406,24 +362,18 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>Int8</code>（8ビット整数）で <code>127 + 1</code> はいくつになるか．</p>
+<p><code>Int8</code>（8ビット整数）で，<code>abs(Int8(-127))</code> と <code>abs(Int8(-128))</code> は，それぞれいくつになるか？</p>
 </div>
 </div>
-<div id="8" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Int8</span>(<span class="fl">127</span>) <span class="op">+</span> <span class="fu">Int8</span>(<span class="fl">1</span>)     <span class="co"># what does the sum become?</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="4" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">abs</span>(<span class="fu">Int8</span>(<span class="op">-</span><span class="fl">127</span>)), <span class="fu">abs</span>(<span class="fu">Int8</span>(<span class="op">-</span><span class="fl">128</span>))    <span class="co"># absolute values of two negative numbers</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="1">
-<pre><code>-128</code></pre>
+<pre><code>(127, -128)</code></pre>
 </div>
 </div>
-<p><code>bitstring</code> でビットの並びを見ると，仕組みが見える．</p>
-<div id="10" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bitstring</span>(<span class="fu">Int8</span>(<span class="fl">127</span>))    <span class="co"># 01111111</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="1">
-<pre><code>"01111111"</code></pre>
-</div>
-</div>
-<div id="12" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bitstring</span>(<span class="fu">Int8</span>(<span class="op">-</span><span class="fl">128</span>))   <span class="co"># 10000000</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>bitstring</code> で <code>-128</code> のビットの並びを見ると，仕組みが見える．</p>
+<div id="6" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bitstring</span>(<span class="fu">Int8</span>(<span class="op">-</span><span class="fl">128</span>))               <span class="co"># the bit pattern of -128</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="1">
 <pre><code>"10000000"</code></pre>
 </div>
@@ -434,11 +384,11 @@ window.Quarto = {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">警告</span>落とし穴：最大値の次が最小値
+<span class="screen-reader-only">警告</span>落とし穴：絶対値なのに負の数
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>Int8</code> は <span class="math inline">\(-128\)</span> 〜 <span class="math inline">\(127\)</span> しか表せない．<code>127</code> に <code>1</code> を足すと <strong>一周して</strong> <code>-128</code> に戻る．</p>
+<p><code>abs(Int8(-127))</code> は <code>127</code> だが，<code>abs(Int8(-128))</code> は <code>128</code> ではなく <strong><code>-128</code></strong> のままである． エラーも警告も出ない．</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
@@ -451,12 +401,29 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>Int8</code> は <strong>8ビットしかない有限の入れ物</strong>で，値は <strong>2の補数</strong> で表す． <code>127 = 01111111</code> に <code>1</code> を足すと <code>10000000</code> になり，これは2の補数では <code>-128</code>． 桁あふれ（オーバーフロー）が <strong>エラーにならず，黙って一周する</strong> のが怖いところ． 大きな整数を扱うときは，このことを忘れない（<a href="./ch09.html">第9回</a>の <code>myfactorial(21)</code> が負になるのも同じ理由）．</p>
+<p><code>Int8</code> は <strong>8ビットしかない有限の入れ物</strong> で，<span class="math inline">\(-128\)</span> 〜 <span class="math inline">\(127\)</span> しか表せない．<code>128</code> は <code>Int8</code> にない． <strong>2の補数</strong>（<a href="./ch09.html#sec-twos-complement">第9回</a>）では，<code>-128</code> は <code>10000000</code> で表す． 符号を変えた <code>128</code> のビットの並びも同じ <code>10000000</code> なので，<code>Int8</code> としては <code>-128</code> と読まれる． これも桁あふれ（オーバーフロー，<a href="./ch09.html#sec-overflow">第9回</a>）で，<strong>エラーにならず，黙って一周する</strong>． 気付かないまま，間違った値で計算を続けることになる．</p>
 </div>
 </div>
 </section>
-<section id="sec-alias" class="level2" data-index="aliasing, 札モデル, 配列">
-<h2 data-index="aliasing, 札モデル, 配列" class="anchored" data-anchor-id="sec-alias">落とし穴の例3：<code>b = a</code> のあとに <code>a</code> を書き換える</h2>
+<section id="sec-alias" class="level2" data-index="aliasing, 札モデル, 配列, 引数, 再代入, 要素代入">
+<h2 data-index="aliasing, 札モデル, 配列, 引数, 再代入, 要素代入" class="anchored" data-anchor-id="sec-alias">落とし穴の例2：関数の中で引数の値を変えると……</h2>
+<p><a href="./ch08.html">第8回</a>では，<code>b = a</code> のあとに <code>a[1] = 99</code> とすると，<code>b</code> も <code>[99, 2, 3]</code> に変わることを見た． 同じことが，関数に引数を渡したときにも起きる． 次の3つの関数は，どれも受け取った引数を関数の中で書き換える．</p>
+<div id="8" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">f</span>(x)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> <span class="fl">99</span>            <span class="co"># reassign: put the name tag x on 99</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">g</span>(v)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    v[<span class="fl">1</span>] <span class="op">=</span> <span class="fl">99</span>         <span class="co"># setindex: overwrite the 1st element of the array</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">h</span>(v)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> [<span class="fl">99</span>, <span class="fl">2</span>, <span class="fl">3</span>]    <span class="co"># reassign: put the name tag v on a new array</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>h (generic function with 1 method)</code></pre>
+</div>
+</div>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -467,19 +434,19 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>a = [1, 2, 3]</code> としてから <code>b = a</code> とし，そのあと <code>a[1] = 99</code> とすると，<code>b</code> はどうなるか？ <code>b</code> は <code>[1, 2, 3]</code> のまま？　それとも変わる？</p>
+<p><code>a = 1</code>，<code>b = [1, 2, 3]</code>，<code>c = [1, 2, 3]</code> として，<code>f(a)</code>，<code>g(b)</code>，<code>h(c)</code> を呼ぶ． そのあと，<code>a</code>，<code>b</code>，<code>c</code> はそれぞれどうなるか？ 3つとも元のまま？　それとも変わるものがある？</p>
 </div>
 </div>
-<div id="14" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> [<span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>]</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> a            <span class="co"># just a second name tag on the same array</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>a[<span class="fl">1</span>] <span class="op">=</span> <span class="fl">99</span>        <span class="co"># overwrite the 1st element of a</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>b                <span class="co"># what is b now?</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="10" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> <span class="fl">1</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> [<span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>]</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> [<span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>]</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">f</span>(a)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="fu">g</span>(b)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="fu">h</span>(c)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>a, b, c          <span class="co"># which ones have changed?</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="1">
-<pre><code>3-element Vector{Int64}:
- 99
-  2
-  3</code></pre>
+<pre><code>(1, [99, 2, 3], [1, 2, 3])</code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-warning callout-titled">
@@ -488,11 +455,11 @@ window.Quarto = {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">警告</span>落とし穴：触っていない b が変わる
+<span class="screen-reader-only">警告</span>落とし穴：関数の中の書き換えが，呼んだ側に残るものと残らないものがある
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>b</code> には何もしていないのに <code>b</code> も <code>[99, 2, 3]</code> になる．これを <strong>aliasing（別名）</strong> という．</p>
+<p><code>a</code> は <code>1</code>，<code>c</code> は <code>[1, 2, 3]</code> のままだが，<code>b</code> だけは <code>[99, 2, 3]</code> に変わる． <code>g</code> と <code>h</code> はどちらも配列を受け取り，関数の中では <code>v</code> が <code>[99, 2, 3]</code> になるのに，呼んだ側の結果が違う．</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
@@ -501,16 +468,154 @@ window.Quarto = {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">ノート</span>なぜ？（→ 第1回・第8回）
+<span class="screen-reader-only">ノート</span>なぜ？（→ 第1回・第7回・第8回）
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>b = a</code> は「<strong>コピーを作る</strong>」のではなく，<strong>同じ配列に2枚目の名札を貼る</strong>だけ（札モデル）． だから <code>a</code> 経由で中身を書き換えると，同じものを指す <code>b</code> 経由でも変わって見える． 中身を独立させたいときは <code>b = copy(a)</code> とする． スカラー（<a href="./ch01.html">第1回</a>の <code>r = q</code>）では差が見えなかったが，<strong>配列では効いてくる</strong>．</p>
+<p>関数を呼ぶと，仮引数（<code>x</code> や <code>v</code>）は，呼んだ側の名札（<code>a</code>，<code>b</code>，<code>c</code>）と同じものに貼られる <strong>2枚目の名札</strong> になる（札モデル）． <code>b = a</code> と同じで，コピーは作られない．これを <strong>aliasing（別名）</strong> という．</p>
+<ul>
+<li><code>g</code> の <code>v[1] = 99</code> は <strong>要素代入</strong>（中身の書き換え）．名札 <code>b</code> と <code>v</code> は同じ配列に貼られているので，<code>b</code> から見ても変わる．</li>
+<li><code>h</code> の <code>v = [99, 2, 3]</code> は <strong>再代入</strong>（名札の貼り替え）．新しい配列 <code>[99, 2, 3]</code> が作られ，名札 <code>v</code> だけがそちらに貼り替わる．<code>c</code> と共有していた元の配列は書き換えられていない．</li>
+<li><code>f</code> の <code>x = 99</code> も再代入で，名札 <code>x</code> が <code>99</code> に貼り替わるだけ．</li>
+<li>仮引数の <code>x</code>，<code>v</code> は関数の中の <strong>局所変数</strong>（<a href="./ch07.html#sec-scope">第7回</a>）なので，貼り替えは関数の外に漏れない（スコープ）．呼んだ側の名札 <code>a</code>，<code>c</code> は元のものに貼られたまま．呼んだ側で同じ名前を使っていても，関数の中の名札とは別である．</li>
+</ul>
+<p>数（<code>f</code>）か配列（<code>h</code>）かではなく，<strong>要素代入か再代入か</strong> で結果が分かれる． 呼んだ側の配列を変えたくないときは，関数の中で <code>v = copy(v)</code> としてから書き換える．</p>
 </div>
 </div>
 </section>
-<section id="sec-cancel" class="level2" data-index="桁落ち, 情報落ち">
-<h2 data-index="桁落ち, 情報落ち" class="anchored" data-anchor-id="sec-cancel">落とし穴の例4：<code>(1e16 + 1) - 1e16</code> を計算する</h2>
+<section id="sec-myfactorial" class="level2" data-index="階乗, 関数定義, 多重ディスパッチ, オーバーフロー">
+<h2 data-index="階乗, 関数定義, 多重ディスパッチ, オーバーフロー" class="anchored" data-anchor-id="sec-myfactorial">落とし穴の例3：自作の階乗関数 <code>myfactorial</code></h2>
+<p>階乗 <span class="math inline">\(n! = 1 \cdot 2 \cdots n\)</span> を，for と総和（<a href="./ch03.html">第3回</a>），関数定義（<a href="./ch07.html">第7回</a>）で自作する． 初期値を <code>1</code> でなく <code>one(n)</code>（<code>n</code> と同じ型の「1」）にしておく．</p>
+<div id="12" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">myfactorial</span>(n)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> <span class="fu">one</span>(n)                  <span class="co"># "1" of the same type as n</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>n</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>        p <span class="op">=</span> p <span class="op">*</span> k</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> p</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="fu">myfactorial</span>(<span class="fl">5</span>)                  <span class="co"># check against 5! = 120 by hand</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>120</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>予測 → 実行 → なぜ？（第9回・第10回）
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>myfactorial(21)</code>，<code>myfactorial(21.0)</code>，<code>myfactorial(big(21))</code> は，それぞれどうなるか？ 数学ではどれも <span class="math inline">\(21! = 51090942171709440000\)</span> である．</p>
+</div>
+</div>
+<div id="14" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">myfactorial</span>(<span class="fl">21</span>)                 <span class="co"># Int64</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>-4249290049419214848</code></pre>
+</div>
+</div>
+<div id="16" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">myfactorial</span>(<span class="fl">21.0</span>)               <span class="co"># Float64</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>5.109094217170944e19</code></pre>
+</div>
+</div>
+<div id="18" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">myfactorial</span>(<span class="fu">big</span>(<span class="fl">21</span>))            <span class="co"># BigInt</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>51090942171709440000</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">警告</span>落とし穴：同じ関数なのに，引数の型で答えが変わる
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>Int64</code> では <strong>負の数</strong>，<code>Float64</code> では <strong>近似値</strong>，<code>BigInt</code> では <strong>正確な値</strong> になる．</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>なぜ？（→ 第9回・第10回）
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(21!\)</span> は <code>Int64</code> の最大値（約 <span class="math inline">\(9.2 \times 10^{18}\)</span>）を超えるので，<strong>黙って一周する</strong>（<a href="#sec-overflow">例1</a>と同じオーバーフロー，<a href="./ch09.html#sec-overflow">第9回</a>）． <code>Float64</code> はあふれないが，有効数字が約16桁なので <strong>近似</strong> になる（<a href="./ch10.html">第10回</a>）． <code>BigInt</code> は桁数に上限がないので <strong>正確</strong>． 関数は1つしか書いていないのに，引数の型に合わせて <code>*</code> の実行する定義（メソッド）が選ばれる（<strong>多重ディスパッチ</strong>，<a href="./ch09.html#sec-euclid">第9回</a>の型注釈と同じしくみ）．</p>
+</div>
+</div>
+<p>小数を渡すとどうなるか．<code>myfactorial(3.2)</code> は <strong>エラーにならず</strong> <code>6.0</code> を返す．</p>
+<div id="20" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">myfactorial</span>(<span class="fl">3.2</span>)                <span class="co"># what does the loop actually multiply?</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>6.0</code></pre>
+</div>
+</div>
+<p><code>for k in 1:3.2</code> は <code>1.0, 2.0, 3.0</code> までしか回らず，<strong>小数部 <code>.2</code> を黙って捨てている</strong>（<a href="./ch09.html#sec-tally">第9回</a>で <code>n / 2</code> を範囲の端に使うときの注意と同じく，範囲の端が小数）． 書いたとおりに <code>1 × 2 × 3</code> を計算しているだけで，<code>3.2</code> の階乗を求めたつもりなら別の値である． <strong>実行できたことは，期待したものが得られたこととは異なる</strong>．<code>myfactorial</code> には整数を渡す．</p>
+<section id="sec-dispatch" class="level3" data-index="多重ディスパッチ, 型注釈, Real, MethodError">
+<h3 data-index="多重ディスパッチ, 型注釈, Real, MethodError" class="anchored" data-anchor-id="sec-dispatch">型で，実行する定義を選ぶ（多重ディスパッチ）</h3>
+<p>例3で見た多重ディスパッチを，自分で定義する関数でも使う． 仮引数に型注釈を付けると，受け取る型を決められる（<a href="./ch09.html#sec-euclid">第9回</a>の <code>mygcd(a::Integer, b::Integer)</code>）．</p>
+<p><code>::Float64</code> と書くと，整数の <code>3</code> は受け取れない． Julia は，仮引数の型に合わせて実引数を自動では変換しない．合う定義がなければ <code>MethodError</code> になる（第9回の <code>mygcd(4.0, 90)</code>）．</p>
+<div id="22" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">half</span>(x<span class="op">::</span><span class="dt">Float64</span>) <span class="op">=</span> x <span class="op">/</span> <span class="fl">2</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="pp">@errmsg</span> <span class="fu">half</span>(<span class="fl">3</span>)        <span class="co"># 3 is an Int64: it is not converted to 3.0</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<div class="ansi-escaped-output">
+<pre>MethodError: no method matching half(::Int64)
+The function `half` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  half(<span class="ansi-bright-red-fg">::Float64</span>)
+
+</pre>
+</div>
+</div>
+</div>
+<p>整数も小数も受け取るには，型注釈を <code>::Real</code> にする． <code>Real</code> は，<code>Int64</code> や <code>Float64</code> など <strong>実数の型をまとめた型</strong> である（第9回の <code>Integer</code> が整数の型をまとめた型だったのと同じ）．</p>
+<div id="24" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fl">3</span> isa <span class="dt">Real</span>, <span class="fl">3.0</span> isa <span class="dt">Real</span>, <span class="fl">3.0</span> isa <span class="dt">Integer</span>    <span class="co"># Real includes both Int64 and Float64</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>(true, true, false)</code></pre>
+</div>
+</div>
+<div id="26" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">half</span>(x<span class="op">::</span><span class="dt">Real</span>) <span class="op">=</span> x <span class="op">/</span> <span class="fl">2</span>  <span class="co"># a second definition, for any real number</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">half</span>(<span class="fl">3</span>), <span class="fu">half</span>(<span class="fl">3.0</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>(1.5, 1.5)</code></pre>
+</div>
+</div>
+<p>これで <code>half</code> には2つの定義がある．<code>half(3.0)</code> では <code>::Float64</code> の定義が，<code>half(3)</code> では <code>::Real</code> の定義が選ばれる． 受け取りたい型が複数あるときは，それらをまとめた型（ここでは <code>Real</code>）を型注釈に書く．</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>補足：Python との違い
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Python の関数は，引数の型で定義を選ばない． 型ヒント（<code>def half(x: float)</code>）を書いても実行時には調べないので，整数の <code>3</code> を渡してもそのまま動く．</p>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-float" class="level2" data-index="浮動小数点数, isapprox>0との比較, 許容誤差">
+<h2 data-index="浮動小数点数, isapprox>0との比較, 許容誤差" class="anchored" data-anchor-id="sec-float">落とし穴の例4：差が 0 に近いかを <code>≈</code> で調べる</h2>
+<p><a href="./ch06.html">第6回</a>と<a href="./ch10.html#sec-isapprox">第10回</a>で，<code>0.1 + 0.2 == 0.3</code> は <code>false</code> になり，小数の比較には <code>≈</code>（<code>isapprox</code>）を使うと学んだ． では，差 <code>(0.1 + 0.2) - 0.3</code> が <code>0</code> に近いかを <code>≈</code> で調べるとどうなるか．</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -521,19 +626,33 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>(1e16 + 1) - 1e16</code> はいくつか？　数学なら当然 <code>1</code> のはずだが…．</p>
+<p><code>d = (0.1 + 0.2) - 0.3</code> のとき，<code>d ≈ 0.0</code> は <code>true</code> か <code>false</code> か？　まず予測しよう．</p>
 </div>
 </div>
-<div id="16" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>(<span class="fl">1e16</span> <span class="op">+</span> <span class="fl">1</span>) <span class="op">-</span> <span class="fl">1e16</span>       <span class="co"># math says 1.0; what does Julia say?</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="28" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> (<span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span>) <span class="op">-</span> <span class="fl">0.3</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>d, d <span class="op">≈</span> <span class="fl">0.0</span>                     <span class="co"># is the difference "close to zero"?</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="1">
-<pre><code>0.0</code></pre>
+<pre><code>(5.551115123125783e-17, false)</code></pre>
 </div>
 </div>
-<div id="18" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fl">1e16</span> <span class="op">+</span> <span class="fl">1</span>                <span class="co"># and what is this?</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="30" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">≈</span> <span class="fl">0.3</span>                <span class="co"># but this one is true</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="1">
-<pre><code>1.0e16</code></pre>
+<pre><code>true</code></pre>
+</div>
+</div>
+<p>もっと小さい数ではどうか．予測してから実行しよう．</p>
+<div id="32" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> x <span class="kw">in</span> [<span class="fl">1e-3</span>, <span class="fl">1e-10</span>, <span class="fl">1e-20</span>, <span class="fl">1e-300</span>, <span class="fl">0.0</span>]</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">println</span>(x, <span class="st">"  "</span>, <span class="fu">isapprox</span>(x, <span class="fl">0.0</span>))    <span class="co"># is x "approximately 0"?</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>0.001  false
+1.0e-10  false
+1.0e-20  false
+1.0e-300  false
+0.0  true</code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-warning callout-titled">
@@ -542,11 +661,181 @@ window.Quarto = {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">警告</span>落とし穴：足したはずの 1 が消える
+<span class="screen-reader-only">警告</span>落とし穴：<code>≈</code> は片方が <code>0</code> のときに既定のままでは使えない
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>1e16 + 1</code> の時点で <code>1</code> が反映されず，差を取ると <code>0.0</code> になる．</p>
+<p><code>0.1 + 0.2 ≈ 0.3</code> は <code>true</code> なのに，差 <code>d</code> は <code>0</code> とほぼ等しいと判定されない．</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>なぜ？：<code>isapprox</code> の判定の式
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>isapprox(a, b)</code> は，次の式が成り立つとき <code>true</code> を返す．</p>
+<p><span class="math display">\[
+|a - b| \le \max\bigl(\text{atol},\ \text{rtol} \times \max(|a|, |b|)\bigr)
+\]</span></p>
+<ul>
+<li><strong>atol</strong>（絶対許容誤差）：差そのものの許容範囲．既定は <code>0</code>．</li>
+<li><strong>rtol</strong>（相対許容誤差）：2つの数の大きさに対する割合．atol を指定しないときの既定は約 <code>1.5e-8</code>． atol を指定すると，rtol の既定は <code>0</code> になり，差 <code>|a - b|</code> が atol 以下かだけで判定する．</li>
+</ul>
+<p>既定では atol が <code>0</code> なので，判定は「差が，2つの数の大きいほうの約 <code>1.5e-8</code> 倍以下か」だけになる（相対的な近さ）． 片方が <code>0</code> だと右辺は <code>rtol × |d|</code> になり，差 <code>|d|</code> より必ず小さい．だから，ぴったり等しくない限り <code>false</code> になる．</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ヒント</span>処方箋：片方が <code>0</code> のときは，差の大きさで判定する
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>次のどちらかで書く（ε は許容誤差．たとえば <code>1e-10</code>）．</p>
+<ul>
+<li><strong><code>abs(a - b) &lt; ε</code></strong>：差の大きさを直接調べる．どの言語でも使える．</li>
+<li><strong><code>isapprox(a, b; atol=ε)</code></strong>：<code>isapprox</code> に絶対許容誤差を指定する（名前付きの引数は <code>plot(…, label="…")</code> と同じ書き方）．</li>
+</ul>
+<p><code>isapprox</code> が atol の既定値を <code>0</code> にしているのは，「0 に近い」の基準が扱う数の大きさ（単位）によって変わり，自動では決められないからである．</p>
+</div>
+</div>
+<div id="34" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">isapprox</span>(d, <span class="fl">0.0</span>; atol<span class="op">=</span><span class="fl">1e-10</span>)   <span class="co"># give an absolute tolerance</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>true</code></pre>
+</div>
+</div>
+<div id="36" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">abs</span>(d <span class="op">-</span> <span class="fl">0.0</span>) <span class="op">&lt;</span> <span class="fl">1e-10</span>           <span class="co"># compare the size of the difference</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>true</code></pre>
+</div>
+</div>
+<section id="sec-default-arg" class="level3" data-index="既定値引数, 関数>既定値引数, 引数>既定値">
+<h3 data-index="既定値引数, 関数>既定値引数, 引数>既定値" class="anchored" data-anchor-id="sec-default-arg">引数の既定値</h3>
+<p><code>isapprox</code> の atol は，指定しなければ <code>0</code> が使われる． このように，引数を省略したときに使われる値を <strong>既定値</strong> という． 自分で定義する関数でも，仮引数に <code>=</code> で値を書いておくと，既定値を与えられる．</p>
+<div id="38" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">power</span>(x, n<span class="op">=</span><span class="fl">2</span>) <span class="op">=</span> x<span class="op">^</span>n    <span class="co"># n has the default value 2</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>power (generic function with 2 methods)</code></pre>
+</div>
+</div>
+<p>呼ぶときに <code>n</code> を省略すると既定値 <code>2</code> が使われ，<code>n</code> を渡すとその値が使われる．</p>
+<div id="40" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">power</span>(<span class="fl">3</span>)       <span class="co"># n omitted: n = 2 is used</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>9</code></pre>
+</div>
+</div>
+<div id="42" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">power</span>(<span class="fl">3</span>, <span class="fl">3</span>)    <span class="co"># n given: n = 3 is used</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>27</code></pre>
+</div>
+</div>
+<p>既定値を与えた仮引数は，後ろにまとめて置く（省略できるのは後ろの引数だけ）．</p>
+<p>許容誤差の既定値には，<a href="./ch10.html#sec-float-format">第10回</a>の計算機イプシロン <code>eps()</code>（約 <code>2.2e-16</code>）の平方根 <code>sqrt(eps())</code>（約 <code>1.5e-8</code>，有効数字16桁の半分の8桁）を使う．</p>
+<p>この <code>sqrt(eps())</code> を既定値にして，「<code>x</code> がほぼ <code>0</code> か」を判定する関数 <code>isnearzero</code> を作る． 許容誤差の仮引数の名前は，<code>isapprox</code> にそろえて <code>atol</code> とする．</p>
+<div id="44" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">isnearzero</span>(x, atol<span class="op">=</span><span class="fu">sqrt</span>(<span class="fu">eps</span>())) <span class="op">=</span> <span class="fu">abs</span>(x) <span class="op">&lt;</span> atol    <span class="co"># atol has the default value sqrt(eps())</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>isnearzero (generic function with 2 methods)</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>予測しよう
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>d = (0.1 + 0.2) - 0.3</code>（約 <code>5.6e-17</code>）について，<code>isnearzero(d)</code> と <code>isnearzero(d, 1e-20)</code> は，それぞれ <code>true</code> か <code>false</code> か？</p>
+</div>
+</div>
+<div id="46" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">isnearzero</span>(d), <span class="fu">isnearzero</span>(d, <span class="fl">1e-20</span>)    <span class="co"># atol omitted, and atol given</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>(true, false)</code></pre>
+</div>
+</div>
+<p>既定値に式を書いた場合，その式は <strong>関数を定義したときではなく，呼ぶとき</strong> に評価される． <code>isnearzero(d)</code> のように <code>atol</code> を省略して呼ぶたびに <code>sqrt(eps())</code> が計算され，<code>atol</code> を渡したときは計算されない．</p>
+<p><code>atol</code> は位置で渡す（2番目の引数）． <code>isapprox(d, 0.0; atol=1e-10)</code> のように名前を付けて渡すことは，この <code>isnearzero</code> ではできない．</p>
+<div id="48" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@errmsg</span> <span class="fu">isnearzero</span>(d, atol<span class="op">=</span><span class="fl">1e-20</span>)    <span class="co"># atol is a positional argument, not a named one</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<div class="ansi-escaped-output">
+<pre>MethodError: no method matching isnearzero(::Float64; atol::Float64)
+This method may not support any kwargs.
+
+Closest candidates are:
+  isnearzero(::Any, <span class="ansi-bright-red-fg">::Any</span>)<span class="ansi-bright-red-fg"> got unsupported keyword argument "atol"</span>
+  isnearzero(::Any)<span class="ansi-bright-red-fg"> got unsupported keyword argument "atol"</span>
+
+</pre>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-quadratic" class="level2" data-index="2次方程式, 解の公式, 桁落ち, 解と係数の関係">
+<h2 data-index="2次方程式, 解の公式, 桁落ち, 解と係数の関係" class="anchored" data-anchor-id="sec-quadratic">落とし穴の例5：2次方程式の解の公式</h2>
+<p>2次方程式 <span class="math inline">\(ax^2 + bx + c = 0\)</span> の解は，解の公式で</p>
+<p><span class="math display">\[
+x = \frac{-b \pm \sqrt{d}}{2a}, \qquad d = b^2 - 4ac
+\]</span></p>
+<p>と求められる．<span class="math inline">\(x^2 - 10^8 x + 1 = 0\)</span> を解いてみよう． <span class="math inline">\(+\sqrt{d}\)</span> に対応する解を <code>x1</code>，<span class="math inline">\(-\sqrt{d}\)</span> に対応する解を <code>x2</code> とする．<code>x2</code> は，ほぼ <span class="math inline">\(10^{-8}\)</span> である．</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>予測 → 実行 → なぜ？（第10回）
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>解の公式どおりに計算すると，<span class="math inline">\(-\sqrt{d}\)</span> に対応する解 <code>x2</code> は <code>1e-8</code> に近い値になるか？</p>
+</div>
+</div>
+<div id="50" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>a, b, c <span class="op">=</span> <span class="fl">1.0</span>, <span class="op">-</span><span class="fl">1e8</span>, <span class="fl">1.0</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> b<span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="fl">4</span>a<span class="op">*</span>c</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>x1 <span class="op">=</span> (<span class="op">-</span>b <span class="op">+</span> <span class="fu">sqrt</span>(d)) <span class="op">/</span> (<span class="fl">2</span>a)      <span class="co"># root with +sqrt(d)</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>x2 <span class="op">=</span> (<span class="op">-</span>b <span class="op">-</span> <span class="fu">sqrt</span>(d)) <span class="op">/</span> (<span class="fl">2</span>a)      <span class="co"># root with -sqrt(d)</span></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>x1, x2</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>(1.0e8, 7.450580596923828e-9)</code></pre>
+</div>
+</div>
+<p>求めた <code>x2</code> を，元の式に代入して確かめる．</p>
+<div id="52" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>a<span class="op">*</span>x2<span class="op">^</span><span class="fl">2</span> <span class="op">+</span> b<span class="op">*</span>x2 <span class="op">+</span> c               <span class="co"># should be 0 if x2 is a root</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>0.2549419403076172</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">警告</span>落とし穴：正しい公式なのに，解が 25% もずれる
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>x2</code> は <code>1e-8</code> ではなく <code>7.45e-9</code> になり，代入しても <code>0</code> にならない．</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
@@ -559,28 +848,92 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>理由は，<a href="./ch10.html">第10回</a>の練習2で，「情報落ち」「桁落ち」を区別して自分の言葉で説明する．</p>
+<p><code>-b</code> と <code>sqrt(d)</code> を並べてみる．</p>
+<div id="54" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="op">-</span>b, <span class="fu">sqrt</span>(d)                     <span class="co"># almost the same size</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>(1.0e8, 9.999999999999999e7)</code></pre>
 </div>
 </div>
+<p>この例は <strong><span class="math inline">\(b &lt; 0\)</span></strong>（<span class="math inline">\(-b &gt; 0\)</span>）である． 解の公式どおりに書くと，<code>-b - sqrt(d)</code> は <strong>絶対値が近い2つの数の引き算</strong> になる． 近い数を引くと有効数字が減る（<strong>桁落ち</strong>，<a href="./ch10.html">第10回</a>）．</p>
+<p><span class="math inline">\(|b|\)</span> と <span class="math inline">\(\sqrt{d}\)</span> が近いとき（<span class="math inline">\(b^2\)</span> に比べて <span class="math inline">\(4ac\)</span> が小さいとき）に，この桁落ちが起きる． <span class="math inline">\(-b\)</span> と <span class="math inline">\(\pm\sqrt{d}\)</span> のうち，符号が逆になる組み合わせが引き算になる． この例では，<span class="math inline">\(-\sqrt{d}\)</span> に対応する解で起きた． <span class="math inline">\(b &gt; 0\)</span> なら，<span class="math inline">\(+\sqrt{d}\)</span> に対応する解のほうで起きる．</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ヒント</span>処方箋：計算方法の工夫で，有効数字を確保する
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>引き算にならないほうの解を，解の公式で先に求める．この例では <span class="math inline">\(+\sqrt{d}\)</span> に対応する解 <code>x1</code> で，足し算になるので桁落ちしない． もう一方の解は，<strong>解と係数の関係</strong> <span class="math inline">\(x_1 x_2 = c/a\)</span> から <code>x2 = c / (a * x1)</code> と求める． 引き算をしないので，桁落ちが起きない．</p>
+</div>
+</div>
+<div id="56" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>x2v <span class="op">=</span> c <span class="op">/</span> (a <span class="op">*</span> x1)              <span class="co"># from x1 * x2 = c/a</span></span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>x2v, a<span class="op">*</span>x2v<span class="op">^</span><span class="fl">2</span> <span class="op">+</span> b<span class="op">*</span>x2v <span class="op">+</span> c        <span class="co"># the root, and the check by substitution</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>(1.0e-8, 1.1102230246251565e-16)</code></pre>
+</div>
+</div>
+<section id="sec-quadroots" class="level3" data-index="2次方程式>関数, 複数の戻り値, return">
+<h3 data-index="2次方程式>関数, 複数の戻り値, return" class="anchored" data-anchor-id="sec-quadroots">2次方程式の解を求める関数</h3>
+<p>この処方箋を関数 <code>quadroots(a, b, c)</code> にまとめる． ここでは例5の式と同じく，<span class="math inline">\(a \ne 0\)</span>，実数解がある（<span class="math inline">\(d \ge 0\)</span>），<span class="math inline">\(b &lt; 0\)</span> の場合だけを考える． <span class="math inline">\(b &lt; 0\)</span> なら <span class="math inline">\(-b &gt; 0\)</span> なので，<span class="math inline">\(+\sqrt{d}\)</span> に対応する解 <code>x1</code> は足し算になり，桁落ちしない．</p>
+<p>係数 <span class="math inline">\(a\)</span>，<span class="math inline">\(b\)</span>，<span class="math inline">\(c\)</span> は実数なので，仮引数に型注釈 <code>::Real</code> を付ける（<a href="#sec-dispatch">型で，実行する定義を選ぶ</a>）．</p>
+<div id="58" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">quadroots</span>(a<span class="op">::</span><span class="dt">Real</span>, b<span class="op">::</span><span class="dt">Real</span>, c<span class="op">::</span><span class="dt">Real</span>)</span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> b<span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="fl">4</span>a<span class="op">*</span>c</span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>    x1 <span class="op">=</span> (<span class="op">-</span>b <span class="op">+</span> <span class="fu">sqrt</span>(d)) <span class="op">/</span> (<span class="fl">2</span>a)    <span class="co"># b &lt; 0: -b and +sqrt(d) are both positive, no cancellation</span></span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>    x2 <span class="op">=</span> c <span class="op">/</span> (a <span class="op">*</span> x1)             <span class="co"># from x1 * x2 = c/a</span></span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x1, x2</span>
+<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>quadroots (generic function with 1 method)</code></pre>
+</div>
+</div>
+<p>関数から2個の数値を返すには，<code>return x1, x2</code> と書く． 受け取るときは，<code>a, b, c = 1.0, -1e8, 1.0</code> と同じ形で <code>r1, r2 = quadroots(…)</code> と書く． <a href="./ch07.html">第7回</a>の <code>bisect</code> では，2つの数を配列 <code>[a, c]</code> にして返した． <code>return x1, x2</code> は，2つの数を <strong>タプル</strong> にして返す書き方である．</p>
+<div id="60" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>r1, r2 <span class="op">=</span> <span class="fu">quadroots</span>(<span class="fl">1.0</span>, <span class="op">-</span><span class="fl">1e8</span>, <span class="fl">1.0</span>)    <span class="co"># the example above</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>(1.0e8, 1.0e-8)</code></pre>
+</div>
+</div>
+<div id="62" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quadroots</span>(<span class="fl">1</span>, <span class="op">-</span><span class="fl">3</span>, <span class="fl">2</span>)                   <span class="co"># integers are Real, too: x^2 - 3x + 2 = (x - 1)(x - 2)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<pre><code>(2.0, 1.0)</code></pre>
+</div>
+</div>
+</section>
 </section>
 <section id="sec-summary" class="level2">
 <h2 class="anchored" data-anchor-id="sec-summary">今回のまとめ</h2>
 <ul>
-<li><code>0.1 + 0.2 == 0.3</code> が <code>false</code>：小数は <strong>2進・有限の有効数字</strong> の近似．小数の <code>==</code> は使わない（<a href="./ch06.html">第6回</a>）．</li>
-<li><code>Int8(127) + Int8(1)</code> が <code>-128</code>：<strong>有限ビット・2の補数</strong> で一周する（オーバーフロー，<a href="./ch09.html">第9回</a>）．</li>
-<li><code>b = a</code> で <code>b</code> も変わる：<strong>コピーではなく同じ配列の別名</strong>（aliasing・札モデル，<a href="./ch01.html">第1回</a>・<a href="./ch08.html">第8回</a>）．<code>copy</code> で防ぐ．</li>
-<li><code>(1e16 + 1) - 1e16</code> が <code>0</code>：理由は<a href="./ch10.html">第10回</a>の練習2で考える．</li>
-<li>4例の原因は別々だが，どれも <strong>有限の入れ物で数を扱う</strong> という同じ根から来ている．</li>
+<li><code>abs(Int8(-128))</code> が <code>-128</code>：<code>Int8</code> に <code>128</code> はなく，<strong>有限ビット・2の補数</strong> で一周する（オーバーフロー，<a href="./ch09.html#sec-overflow">第9回</a>）．</li>
+<li>関数 <code>g(v)</code> の中の <code>v[1] = 99</code> で，呼んだ側の <code>b</code> も変わる：<strong>引数は同じ配列に貼った2枚目の名札</strong>（aliasing・札モデル，<a href="./ch01.html">第1回</a>・<a href="./ch08.html">第8回</a>）．再代入（<code>f</code>，<code>h</code>）では呼んだ側は変わらない（局所変数とスコープ，<a href="./ch07.html#sec-scope">第7回</a>）．<code>copy</code> で防ぐ．</li>
+<li><code>myfactorial(21)</code> が負，<code>myfactorial(21.0)</code> が近似：<strong>引数の型で答えが変わる</strong>（<a href="./ch09.html#sec-overflow">オーバーフロー</a>と<a href="./ch10.html#sec-float-format">有効数字</a>，<a href="#sec-dispatch">多重ディスパッチ</a>，第9回・第10回）．</li>
+<li><code>(0.1 + 0.2) - 0.3 ≈ 0.0</code> が <code>false</code>：<code>≈</code> は大きさに比べた近さを見るので，片方が <code>0</code> だと既定のままでは使えない．<strong><code>abs(a - b) &lt; ε</code></strong> で判定する．</li>
+<li>2次方程式の解の公式で，<span class="math inline">\(-\sqrt{d}\)</span> に対応する解が 25% ずれる：<span class="math inline">\(|b|\)</span> と <span class="math inline">\(\sqrt{d}\)</span> が近いので，<code>-b - sqrt(d)</code> が <strong>桁落ち</strong> になる（<a href="./ch10.html">第10回</a>）．解と係数の関係 <code>x2 = c / (a * x1)</code> で避けられる．</li>
+<li>例1，3，4，5 は <strong>有限の入れ物で数を扱う</strong> ことから来ている．例2は，引数が2枚目の名札になるしくみから来ている．</li>
+<li>新しく学んだこと：型で，実行する定義を選ぶ（多重ディスパッチ，型 <code>Real</code>），引数の既定値（<code>isnearzero(x, atol=sqrt(eps()))</code>），<code>return x1, x2</code>（2個の数値を返す）．</li>
 </ul>
 <!-- doc-links: generated by build-doc-links.py -- do not edit by hand -->
 <section id="この回で使った関数" class="level3">
 <h3 class="anchored" data-anchor-id="この回で使った関数">この回で使った関数</h3>
 <ul>
-<li><a href="https://docs.julialang.org/en/v1/base/base/#Base.@show"><code>@show</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/base.html#Base.@show">日本語訳</a>）</li>
 <li><a href="https://docs.julialang.org/en/v1/base/numbers/#Core.Int8"><code>Int8</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/numbers.html#Core.Int8">日本語訳</a>）</li>
 <li><a href="https://docs.julialang.org/en/v1/base/math/#Base.abs"><code>abs</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/math.html#Base.abs">日本語訳</a>）</li>
+<li><a href="https://docs.julialang.org/en/v1/base/numbers/#Base.big"><code>big</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/numbers.html#Base.big">日本語訳</a>）</li>
 <li><a href="https://docs.julialang.org/en/v1/base/numbers/#Base.bitstring"><code>bitstring</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/numbers.html#Base.bitstring">日本語訳</a>）</li>
 <li><a href="https://docs.julialang.org/en/v1/base/base/#Base.copy"><code>copy</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/base.html#Base.copy">日本語訳</a>）</li>
+<li><a href="https://docs.julialang.org/en/v1/base/base/#Base.eps-Tuple%7BType%7B%3C:AbstractFloat%7D%7D"><code>eps</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/base.html#Base.eps-Tuple%7BType%7B%3C:AbstractFloat%7D%7D">日本語訳</a>）</li>
+<li><a href="https://docs.julialang.org/en/v1/base/math/#Base.isapprox"><code>isapprox</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/math.html#Base.isapprox">日本語訳</a>）</li>
+<li><a href="https://docs.julialang.org/en/v1/base/numbers/#Base.one"><code>one</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/numbers.html#Base.one">日本語訳</a>）</li>
+<li><a href="https://docs.julialang.org/en/v1/base/io-network/#Base.println"><code>println</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/io-network.html#Base.println">日本語訳</a>）</li>
+<li><a href="https://docs.julialang.org/en/v1/base/math/#Base.sqrt-Tuple%7BNumber%7D"><code>sqrt</code></a>（<a href="https://atelierarith.github.io/UnofficialJuliaDoc-ja/base/math.html#Base.sqrt-Tuple%7BNumber%7D">日本語訳</a>）</li>
 </ul>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -593,9 +946,10 @@ window.Quarto = {
 </div>
 <div class="callout-body-container callout-body">
 <ol type="1">
-<li>上の4例について，それぞれ「なぜそうなるか」を <strong>一文</strong> で，AIを使わずに書け．</li>
-<li><code>0.1 + 0.2</code> が <code>0.3</code> と「ほぼ等しい」ことを，<code>==</code> を使わずに確かめよ． <a href="./ch10.html">第10回</a>の <code>≈</code> を使う書き方と，差の大きさ <code>abs(...)</code> を調べる書き方の両方で試せ．</li>
-<li>例3で <code>b = a</code> を <code>b = copy(a)</code> に変えると，<code>a[1] = 99</code> のあと <code>b</code> はどうなるか予測して確かめよ．</li>
+<li>上の5例について，それぞれ「なぜそうなるか」を <strong>一文</strong> で，AIを使わずに書け．</li>
+<li>例2の <code>g</code> の中で，<code>v[1] = 99</code> の前の行に <code>v = copy(v)</code> を入れると，<code>g(b)</code> のあと <code>b</code> はどうなるか予測して確かめよ．</li>
+<li>例4の観察ループの <code>isapprox(x, 0.0)</code> を，本文の <code>isnearzero(x)</code> に置き換えよ． <code>x</code> が <code>1e-3</code>，<code>1e-10</code>，<code>1e-20</code>，<code>1e-300</code>，<code>0.0</code> のとき，どれが <code>true</code> になるかを予測してから確かめよ．</li>
+<li><a href="./ch10.html">第10回</a>の練習5の <code>islessorapprox(a, b)</code> に，既定値付きの引数 <code>atol</code> と <code>rtol</code> を加えて， <code>islessorapprox(a, b, atol=0.0, rtol=sqrt(eps()))</code> と書き直せ．中では <code>isapprox(a, b; atol=atol, rtol=rtol)</code> を使う． <code>islessorapprox(5.6e-17, 0.0)</code> と <code>islessorapprox(5.6e-17, 0.0, 1e-10)</code> の結果を予測してから確かめよ．</li>
 </ol>
 </div>
 </div>
@@ -613,17 +967,26 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>近くの人と話し合う．</p>
+<p>自分で考える．近くの人と話し合う．</p>
 </div>
 </div>
-<p>今回の4つの落とし穴（<code>0.1 + 0.2 == 0.3</code>，<code>Int8(127) + Int8(1)</code>，<code>b = a</code> の aliasing，<code>(1e16 + 1) - 1e16</code>）について考える．</p>
+<p><strong>問い1：落とし穴の仲間を作る</strong></p>
 <ol type="1">
-<li>それぞれについて，<strong>同じ原因</strong> で起きる別の例を自分で作れ．</li>
-<li>作った例を相手に見せ，実行する前に結果を予測してもらえ．</li>
+<li>上で示した例1から5について，それぞれ <strong>同じ原因</strong> で起きる別の例を自分で作ろう．</li>
+<li>作った例を相手に見せ，実行する前に結果を予測してもらおう．</li>
 </ol>
-<p><a href="./ch09.html">第9回</a>の持ち帰りの問いも，ここで考える．</p>
-<ol start="3" type="1">
-<li>点を <strong>並べ替えてよい</strong> としたら，どんな点の集まりなら n角形を作れるか． 条件を考え，簡単な例（4点，5点）で確かめよ．</li>
+<p><strong>問い2：2次方程式の実数解を求める関数を，どんな係数でも使えるようにする</strong></p>
+<p><span class="math inline">\(a\)</span>，<span class="math inline">\(b\)</span>，<span class="math inline">\(c\)</span> を実数として，<span class="math inline">\(ax^2 + bx + c = 0\)</span> の実数解を求めたい． 実数解は，たかだか2個である．</p>
+<ol type="1">
+<li>例5の <code>quadroots(a, b, c)</code> は，<span class="math inline">\(b &lt; 0\)</span> を仮定して作った． <span class="math inline">\(b &gt; 0\)</span> の例（たとえば <code>quadroots(1.0, 1e8, 1.0)</code>）で何が返るかを予想してから確かめよ． <span class="math inline">\(b &gt; 0\)</span> でも正確な解を出すように，<code>quadroots</code> を直せ．<span class="math inline">\(b = 0\)</span> のときはどうなるかも考えよ．</li>
+<li>例5の <code>quadroots</code> は，<span class="math inline">\(a \ne 0\)</span> で実数解がある場合だけを考えて作った． <span class="math inline">\(a\)</span>，<span class="math inline">\(b\)</span>，<span class="math inline">\(c\)</span> が <code>0</code> になる場合や，実数解がない場合には，うまくいかないことがある． うまくいかない <span class="math inline">\(a\)</span>，<span class="math inline">\(b\)</span>，<span class="math inline">\(c\)</span> の例を挙げ，何が返るか（どんなエラーになるか）を予想してから確かめよ．</li>
+<li><span class="math inline">\(a\)</span>，<span class="math inline">\(b\)</span>，<span class="math inline">\(c\)</span> が <code>0</code> になる場合も含めて，場合分けを示せ（PAD を描いてもよい）． 返す2個の数値は，次のように決める．
+<ul>
+<li>すべての <span class="math inline">\(x\)</span> が解となる場合は，<code>-Inf</code> と <code>Inf</code> を返す．</li>
+<li>実数で表せない解（存在しない解）の位置には，<code>NaN</code> を返す．</li>
+</ul></li>
+<li>上の 3 の場合分けで，同じ名前の関数 <code>quadroots</code> を書き直せ． <code>0</code> の判定には本文の <code>isnearzero</code> を使い，判定の基準値 <code>atol</code> を既定値付きの引数として加える． 型注釈は本文と同じく <code>::Real</code> とし，<code>quadroots(a::Real, b::Real, c::Real, atol::Real=sqrt(eps()))</code> とせよ．</li>
+<li>すべての場合分けについて，適切な <span class="math inline">\(a\)</span>，<span class="math inline">\(b\)</span>，<span class="math inline">\(c\)</span> を与えよ． 返り値を予想してから実行し，正しい返り値が出力されることを確かめよ．</li>
 </ol>
 
 
